@@ -12,3 +12,4 @@ E1 leakage audit · E2 learning dynamics · E3 model comparison · E4 external (
 ## Change log
 | Date | Change | Reason |
 |---|---|---|
+| 2026-12-12 | Added `test_only_cohorts: [ddi, fitzpatrick17k]` to default.yaml | D-009: no patient IDs, so never used for training (before preregistration) |

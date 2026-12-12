@@ -9,6 +9,7 @@ task:
   primary: malignant_vs_benign
   secondary: melanoma_vs_rest
 cohorts: [ham10000, bcn20000, isic2020, pad_ufes_20, ddi, fitzpatrick17k]
+test_only_cohorts: [ddi, fitzpatrick17k]   # D-009: no patient IDs -> never trained on
 image_size: 224
 cv:
   outer: grouped_5fold      # or loso

@@ -39,13 +39,17 @@ def _base(df: pd.DataFrame) -> pd.DataFrame:
     return out.reset_index(drop=True)
 
 
-def _add_inner(out: pd.DataFrame, outer_ids: list, n_inner: int, seed: int) -> pd.DataFrame:
+def _add_inner(out: pd.DataFrame, outer_ids: list, n_inner: int, seed: int,
+               test_only: tuple[str, ...] = ()) -> pd.DataFrame:
     strat = ["malignant", "cohort"]
+    never_train = out["cohort"].isin(test_only).to_numpy()
     for k in outer_ids:
         test = (out["outer"] == k).to_numpy()
         test_groups = set(out.loc[test, "group"])
-        excluded = ~test & out["group"].isin(test_groups).to_numpy()
+        excluded = ~test & (out["group"].isin(test_groups).to_numpy() | never_train)
         train = ~test & ~excluded
+        if not train.any():  # e.g. only test-only cohorts remain: nothing to train on, unit skipped
+            continue
         inner = np.full(len(out), TEST, dtype=int)
         inner[excluded] = EXCLUDED
         inner[train] = grouped_folds(out.loc[train], n_inner, seed, strat, "group")
@@ -53,21 +57,24 @@ def _add_inner(out: pd.DataFrame, outer_ids: list, n_inner: int, seed: int) -> p
     return out
 
 
-def nested_grouped_cv(df: pd.DataFrame, n_outer: int, n_inner: int, seed: int) -> pd.DataFrame:
-    """Outer grouped k-fold on pooled data, stratified by label x cohort; inner grouped k-fold."""
-    out = _base(df)
+def nested_grouped_cv(df: pd.DataFrame, n_outer: int, n_inner: int, seed: int,
+                      test_only: tuple[str, ...] = ()) -> pd.DataFrame:
+    """Outer grouped k-fold on pooled data, stratified by label x cohort; inner grouped k-fold.
+    Test-only cohorts (D-009) are left out of pooled CV entirely."""
+    out = _base(df[~df["cohort"].isin(test_only)])
     out["outer"] = grouped_folds(out, n_outer, seed, ["malignant", "cohort"], "group")
     out = _add_inner(out, list(range(n_outer)), n_inner, seed)
     check_no_group_leakage(out)
     return out
 
 
-def loso(df: pd.DataFrame, n_inner: int, seed: int) -> pd.DataFrame:
+def loso(df: pd.DataFrame, n_inner: int, seed: int, test_only: tuple[str, ...] = ()) -> pd.DataFrame:
     """Leave-one-source-out: outer unit = cohort; inner grouped folds over the other cohorts.
-    Training images sharing a split group with the held-out cohort are excluded (-2)."""
+    Training images sharing a split group with the held-out cohort are excluded (-2), and
+    test-only cohorts (D-009) are never trained on: they appear only as held-out units."""
     out = _base(df)
     out["outer"] = out["cohort"]
-    out = _add_inner(out, sorted(out["cohort"].unique()), n_inner, seed)
+    out = _add_inner(out, sorted(out["cohort"].unique()), n_inner, seed, test_only)
     check_no_group_leakage(out)
     return out
 

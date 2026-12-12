@@ -90,8 +90,9 @@ def test_near_pairs_matches_bruteforce():
 def test_pipeline_end_to_end(raw):
     ham, rep = load_cohort("ham10000", raw, LABELS)
     pad, rep2 = load_cohort("pad_ufes_20", raw, LABELS)
-    assert rep["rows_kept"] == 120 and set(ham["group_source"]) == {"lesion"}
-    assert set(pad["group_source"]) == {"patient"} and pad["group_id"].nunique() == 40
+    # premalignant_policy: exclude drops akiec (10 lesions x 2) and ACK (8 patients)
+    assert rep["rows_kept"] == 100 and rep["excluded_by_label"] == 20 and set(ham["group_source"]) == {"lesion"}
+    assert set(pad["group_source"]) == {"patient"} and pad["group_id"].nunique() == 32
     assert {"I-II", "III-IV", "V-VI", "unknown"} <= set(pad["fst_group"])
     m = pd.concat([ham, pad], ignore_index=True)
     validate_manifest(m)
@@ -131,3 +132,45 @@ def test_source_features(raw):
     p = next((raw / "ham10000" / "images").glob("*.jpg"))
     feats = source_features(p)
     assert list(feats) == SOURCE_FEATURES and feats["width"] == 128
+
+
+def test_bcn_coalesces_diagnosis_columns_and_excludes():
+    df = pd.DataFrame({
+        "diagnosis_3": ["Nevus", "Melanoma, NOS", "", "Scar", "Solar or actinic keratosis", ""],
+        "diagnosis_2": ["x", "x", "Benign soft tissue proliferations - Vascular", "x", "x", ""],
+    })
+    out = harmonise(df, "bcn20000", LABELS)
+    assert out["malignant"].iloc[0] == 0 and out["malignant"].iloc[1] == 1 and out["malignant"].iloc[2] == 0
+    assert out["malignant"].iloc[3:].isna().all()  # scar, AK (policy exclude), blank
+    assert out["melanoma"].tolist() == [0, 1, 0, 0, 0, 0]
+
+
+def test_ak_excluded_in_binary_flag_cohort():
+    df = pd.DataFrame({"malignant": [False, False, True],
+                       "disease": ["actinic-keratosis", "seborrheic-keratosis", "squamous-cell-carcinoma-in-situ"]})
+    out = harmonise(df, "ddi", LABELS)
+    assert pd.isna(out["malignant"].iloc[0]) and out["malignant"].iloc[1] == 0 and out["malignant"].iloc[2] == 1
+
+
+def test_fitzpatrick17k_ak_follows_policy():
+    df = pd.DataFrame({"three_partition_label": ["malignant", "benign", "non-neoplastic"],
+                       "label": ["actinic keratosis", "melanoma", "psoriasis"]})
+    with pytest.raises(ValueError):  # a melanoma labelled benign must be caught
+        harmonise(df, "fitzpatrick17k", LABELS)
+    df.loc[1, "label"] = "seborrheic keratosis"
+    out = harmonise(df, "fitzpatrick17k", LABELS)
+    assert pd.isna(out["malignant"].iloc[0]) and out["malignant"].iloc[1] == 0 and pd.isna(out["malignant"].iloc[2])
+
+
+def test_test_only_cohort_never_trains(raw):
+    ham, _ = load_cohort("ham10000", raw, LABELS)
+    pad, _ = load_cohort("pad_ufes_20", raw, LABELS)
+    ham.loc[ham["group_id"].str[-2:].str[-1].isin(list("02468")), "cohort"] = "ham_b"  # 2nd training cohort
+    m = pd.concat([ham, pad], ignore_index=True)
+    lo = loso(m, 3, seed=0, test_only=("pad_ufes_20",))
+    pad_rows = lo["cohort"] == "pad_ufes_20"
+    assert (lo.loc[pad_rows, "inner_ham10000"] == -2).all()   # never in training when HAM is held out
+    assert (lo.loc[pad_rows, "inner_ham_b"] == -2).all()
+    assert (lo.loc[pad_rows, "inner_pad_ufes_20"] == -1).all()  # still evaluated as a held-out cohort
+    cv = nested_grouped_cv(m, 5, 3, seed=0, test_only=("pad_ufes_20",))
+    assert set(cv["cohort"]) == {"ham10000", "ham_b"}

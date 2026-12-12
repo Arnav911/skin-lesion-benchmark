@@ -13,3 +13,8 @@ runs/
 *.pth
 *.egg-info/
 .pytest_cache/
+!data/raw/MANIFEST.csv
+data/audit/*
+!data/audit/.gitkeep
+data/splits/*
+!data/splits/.gitkeep

@@ -46,10 +46,12 @@ def main() -> None:
     n_outer, n_inner = _k(cfg["cv"]["outer"]), _k(cfg["cv"]["inner"])
     out = resolve(cfg["paths"]["splits"])
     out.mkdir(parents=True, exist_ok=True)
+    test_only = tuple(cfg.get("test_only_cohorts", []))
     for seed in cfg["seeds"]:
-        nested_grouped_cv(manifest, n_outer, n_inner, seed).to_csv(out / f"grouped_cv_seed{seed}.csv", index=False)
+        nested_grouped_cv(manifest, n_outer, n_inner, seed, test_only).to_csv(
+            out / f"grouped_cv_seed{seed}.csv", index=False)
         if manifest["cohort"].nunique() >= 2:
-            loso(manifest, n_inner, seed).to_csv(out / f"loso_seed{seed}.csv", index=False)
+            loso(manifest, n_inner, seed, test_only).to_csv(out / f"loso_seed{seed}.csv", index=False)
         logging.info("seed %d: splits written to %s", seed, out)
 
 

@@ -15,6 +15,9 @@ statsmodels
 # Explainability
 captum
 grad-cam
+# Data download (scripts/download_data.py)
+kaggle
+isic-cli
 # Utils
 pyyaml
 tqdm

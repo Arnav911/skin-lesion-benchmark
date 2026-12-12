@@ -48,7 +48,8 @@ def main() -> None:
     pairs.to_csv(out / "duplicate_pairs.csv", index=False)
 
     scopes = ("within", "cross") if acfg["merge_within_cohort_duplicates"] else ("cross",)
-    sg = split_groups(manifest, pairs, scopes)
+    merge = pairs[pairs["exact_file"]] if acfg.get("merge_on", "exact_file") == "exact_file" else pairs
+    sg = split_groups(manifest, merge, scopes)
     pd.DataFrame({"image_id": manifest["image_id"], "group_id": manifest["group_id"], "split_group": sg}) \
         .to_csv(out / "split_groups.csv", index=False)
 
@@ -59,6 +60,7 @@ def main() -> None:
         "within_pairs_crossing_groups": int(((pairs["scope"] == "within") & ~pairs["same_group"]).sum()),
         "cross_pairs_by_cohort": pairs[pairs["scope"] == "cross"].groupby(["cohort_a", "cohort_b"]).size()
             .rename("n").reset_index().to_dict("records"),
+        "merge_on": acfg.get("merge_on", "exact_file"),
         "groups_before": int(manifest["group_id"].nunique()),
         "split_groups_after": int(sg.nunique()),
     }

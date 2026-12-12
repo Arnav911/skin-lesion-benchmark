@@ -7,8 +7,9 @@
 #   binary column    : binary_column + true_values (cohort already ships a malignant flag).
 # melanoma: list of diagnoses, or melanoma_contains (substring match on melanoma_column).
 
-# D-002 (PENDING): actinic keratosis / akiec (includes Bowen's disease) is premalignant.
-premalignant_policy: malignant   # malignant | benign | exclude
+# D-002 (DECIDED 2026-12-12): actinic keratosis is premalignant and excluded from the primary task
+# (the ISIC Archive itself labels it "Indeterminate"). Rerun with malignant / benign as sensitivity analyses.
+premalignant_policy: exclude   # malignant | benign | exclude
 
 cohorts:
   ham10000:
@@ -18,14 +19,16 @@ cohorts:
     benign: [nv, bkl, df, vasc]
     melanoma: [mel]
 
-  bcn20000:   # codes (Figshare release) and full names (ISIC Archive export)
-    column: [diagnosis, diagnosis_1, diagnosis_3]
-    malignant: [mel, bcc, scc, melanoma, basal cell carcinoma, squamous cell carcinoma, malignant]
-    premalignant: [ak, actinic keratosis]
-    benign: [nv, bkl, df, vasc, nevus, seborrheic keratosis, solar lentigo, lichenoid keratosis,
-             dermatofibroma, vascular lesion, benign]
-    exclude: [unk, unknown, other]
-    melanoma: [mel, melanoma]
+  bcn20000:   # ISIC Archive collection 249: diagnosis_3, falling back to diagnosis_2 when blank
+    column: [diagnosis_3, diagnosis_2]
+    coalesce: true
+    malignant: ["melanoma, nos", basal cell carcinoma, "squamous cell carcinoma, nos"]
+    premalignant: [solar or actinic keratosis]
+    benign: [nevus, seborrheic keratosis, solar lentigo, dermatofibroma,
+             benign soft tissue proliferations - vascular]
+    # D-016: metastases and scars are not primary skin lesions; blank = no diagnosis given
+    exclude: [melanoma metastasis, scar, ""]
+    melanoma: ["melanoma, nos"]
 
   isic2020:
     binary_column: target
@@ -45,6 +48,7 @@ cohorts:
     true_values: [true, "True", 1]
     melanoma_column: disease
     melanoma_contains: melanoma
+    premalignant: [actinic-keratosis]
 
   fitzpatrick17k:
     column: three_partition_label
@@ -52,4 +56,6 @@ cohorts:
     benign: [benign]
     exclude: [non-neoplastic]
     melanoma_column: label
+    premalignant_column: label            # checked once the CSV is downloaded
+    premalignant_names: [actinic keratosis]
     melanoma_contains: melanoma

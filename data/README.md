@@ -30,6 +30,15 @@ Images may sit anywhere under the cohort folder; they are matched to metadata by
 Column names follow each source's documentation and must be confirmed on download: a loader stops with the
 real column list if they differ, and any diagnosis not mapped in `configs/labels.yaml` stops the build.
 
+## Download
+```bash
+python scripts/download_data.py ham10000 isic2020   # official Dataverse / Kaggle (needs ~/.kaggle/access_token)
+```
+PAD-UFES-20: Mendeley blocks scripted downloads. Download `metadata.csv` and `imgs_part_1.zip`–`imgs_part_3.zip`
+from https://data.mendeley.com/datasets/zr7vgbcyr2/1 into `data/raw/pad_ufes_20/`, then run
+`python scripts/download_data.py pad_ufes_20` to verify SHA-256 checksums and extract.
+Every verified file is logged in `data/raw/MANIFEST.csv` (committed).
+
 ## Phase 1 pipeline
 ```bash
 python scripts/build_manifest.py     # -> data/processed/manifest.csv + manifest_report.json

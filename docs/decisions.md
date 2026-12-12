@@ -1,22 +1,41 @@
 # Decisions log
 
-Every choice that can change a reported number. Status: PENDING → LOCKED (date). Lock all before the
-protocol is preregistered on OSF; after that, changes go in the change log in docs/protocol.md.
+Every choice that can change a reported number. Status: PENDING → DECIDED (students, date) → LOCKED (guide
+sign-off + OSF preregistration). After preregistration, changes go in the change log in docs/protocol.md.
 
-| ID | Decision | Current setting | Status | Where |
-|---|---|---|---|---|
-| D-001 | Group key | patient_id, else lesion_id, else image (flagged `group_source=image`) | PENDING | `data/schema.py::assign_groups` |
-| D-002 | Premalignant lesions (actinic keratosis; HAM10000 `akiec` incl. Bowen's; PAD `ACK`; BCN `AK`) | counted as malignant; sensitivity analysis with `benign` and `exclude` | PENDING | `configs/labels.yaml` |
-| D-003 | Near-duplicate threshold | pHash 64-bit, Hamming ≤ 6, to calibrate by visual review of pairs at distances 0–10; embedding cosine threshold added once features exist | PENDING | `configs/audit.yaml` |
-| D-004 | Within-cohort duplicates | different groups linked by a duplicate are merged into one split group | PENDING | `audit/duplicates.py::split_groups` |
-| D-005 | Cross-cohort duplicates | pooled CV: merged into one split group; LOSO: training copies of a held-out cohort's images are dropped (`inner_<k> = -2`) | PENDING | `data/splits.py` |
-| D-006 | Pooled CV stratification | outer and inner folds stratified by malignant × cohort | PENDING | `data/splits.py` |
-| D-007 | Fitzpatrick17k "non-neoplastic" | excluded from the malignant-vs-benign task | PENDING | `configs/labels.yaml` |
-| D-008 | ISIC 2020 label | `target` column (melanoma = malignant in this cohort) | PENDING | `configs/labels.yaml` |
-| D-009 | Cohorts without patient or lesion IDs (DDI, Fitzpatrick17k) | image-level groups; used as external test only, never pooled for training, unless duplicates are fully removed | PENDING | — |
+Guiding principle: when in doubt, choose the option a sceptical reviewer cannot call optimistic, and report
+the alternative as a sensitivity analysis. That is the paper's own argument, so the design must live by it.
+
+| ID | Decision | Choice | Why | Status | Where |
+|---|---|---|---|---|---|
+| D-001 | Group key | patient_id, else lesion_id, else image (`group_source` records which) | Patient is the unit that leaks; lesion is the best fallback | DECIDED 2026-12-12 | `data/schema.py` |
+| D-002 | Actinic keratosis (HAM `akiec` incl. Bowen's, PAD `ACK`, BCN AK, DDI/Fitz17k AK) | **Excluded** from the primary task; sensitivity analyses with AK = malignant and AK = benign | AK is a precursor, not cancer; the ISIC Archive itself labels it "Indeterminate". Either forced label adds label noise that differs by cohort. Showing how much the policy moves results supports the paper's thesis | DECIDED 2026-12-12 | `configs/labels.yaml` |
+| D-003 | Near-duplicate detection | pHash proposes candidates only; groups merged on exact file copies until a verifier (deep-embedding cosine + keypoint check + visual review of borderline pairs) is calibrated | pHash is neither specific nor sensitive on dermoscopy (notes below) | PENDING | `configs/audit.yaml` |
+| D-004 | Within-cohort duplicates | linked groups merged into one split group | Duplicates under different lesion IDs exist in HAM10000 | DECIDED 2026-12-12 | `audit/duplicates.py` |
+| D-005 | Cross-cohort duplicates | pooled CV: merged into one split group; LOSO: training copies of the held-out cohort's images dropped (`inner_<k> = -2`) | The test cohort stays intact; training never sees it | DECIDED 2026-12-12 | `data/splits.py` |
+| D-006 | Pooled CV stratification | outer and inner folds stratified by malignant × cohort | Keeps every fold's case mix comparable | DECIDED 2026-12-12 | `data/splits.py` |
+| D-007 | Fitzpatrick17k "non-neoplastic" | excluded | Not part of a malignant-vs-benign lesion task | DECIDED 2026-12-12 | `configs/labels.yaml` |
+| D-008 | ISIC 2020 label | `target` (melanoma = malignant in this cohort) | Only melanoma is labelled malignant in ISIC 2020 | DECIDED 2026-12-12 | `configs/labels.yaml` |
+| D-009 | Cohorts without patient/lesion IDs (DDI, Fitzpatrick17k) | **external test only**, never in training or pooled CV | DDI has 656 images of 570 patients with no patient ID in the release, so same-patient leakage cannot be ruled out; as test-only sets that cannot inflate anything. They are also the skin-tone (E5) test sets, which should be held out anyway | DECIDED 2026-12-12 | `scripts/make_splits.py` (to implement) |
+| D-010 | ISIC 2020 image source | 256-px resized JPEGs (Kaggle cdeotte/jpeg-melanoma-256x256) | Originals are ~23 GB; every model sees 224 px anyway. Limitation: resolution cues for the source-only control are lost (original sizes are in train.csv) | DECIDED 2026-12-12 | `scripts/download_data.py` |
+| D-011 | Pretraining | **all ImageNet-21k → ImageNet-1k**: `resnetv2_50x1_bit.goog_in21k_ft_in1k`, `tf_efficientnetv2_s.in21k_ft_in1k`, `vit_base_patch16_224.augreg_in21k_ft_in1k`, `swin_base_patch4_window7_224.ms_in22k_ft_in1k` | One pretraining corpus for every model (the protocol's rule), with each at full strength. ImageNet-1k-only ViTs are known to be weak, which would let reviewers say H3 ("architectures don't differ") came from handicapping transformers | DECIDED 2026-12-12 | `configs/models.yaml` |
+| D-012 | Matched baseline | the same linear head on 166 handcrafted colour/texture features | In linear-probe mode every deep model already *is* logistic regression on frozen features; the meaningful comparison is "deep features vs no deep learning", under the identical pipeline | DECIDED 2026-12-12 | `models/handcrafted.py` |
+| D-013 | Input transform | bicubic resize shorter side → 224, centre crop 224; per-checkpoint pretraining mean/std; no augmentation for linear probes | Same geometry for all models; nothing fitted on our data | DECIDED 2026-12-12 | `models/backbones.py` |
+| D-014 | ECE | 15 equal-width bins on P(malignant); calibration slope/intercept and Brier also reported | ECE alone is bin-sensitive; slope/intercept are bin-free | DECIDED 2026-12-12 | `configs/models.yaml` |
+| D-015 | Probe training | AdamW lr 1e-3, batch 512, ≤ 30 epochs, patience 5, unweighted BCE; weight decay from {1e-5 … 1e-2} by mean inner-val loss; final refit for the median inner best epoch; temperature and locked threshold fitted on inner out-of-fold logits | Test data never chooses anything (unit-tested); unweighted loss keeps probabilities calibratable | DECIDED 2026-12-12 | `train/probe.py` |
+| D-016 | BCN20000 extra classes | "Melanoma metastasis" (633) and "Scar" (314) excluded; blank diagnosis (1,156) excluded; diagnosis_3, falling back to diagnosis_2 | Metastases and scars are not primary skin lesions; unlabelled images cannot be scored | DECIDED 2026-12-12 | `configs/labels.yaml` |
 
 ## Notes
-- D-002: AK is a precursor, not a cancer; many benchmarks still map `akiec` to malignant. Report the primary
-  analysis with one policy and the other two as sensitivity analyses.
-- D-009: image-level groups cannot stop leakage between photos of the same lesion, which is why these
-  cohorts are safer as held-out tests.
+- D-002 effect on the data so far: HAM10000 10,015 → 9,688 images (327 akiec), DDI 656 → 652;
+  BCN20000 will lose 1,088 AK and PAD-UFES-20 its ACK images.
+- D-003 findings (2026-12-12, HAM10000 + ISIC 2020 + DDI, 43,797 images):
+  - pHash is not specific for dermoscopy: visually reviewed pairs at Hamming distance 0 between HAM10000 and
+    ISIC 2020 were all different lesions; some ISIC 2020 images have > 340 neighbours at distance ≤ 6.
+  - pHash is also not sensitive enough: a 0–6 % crop + resize to 256 px + JPEG moves pHash by a median of 4 bits
+    (90th percentile 10), so distance ≤ 6 misses about a third of such copies.
+  - Pixel correlation (RGB or high-pass, 64 px) does not separate copies from different lesions.
+  - ORB + RANSAC inliers: true copies 47–170, false matches up to 57 (hair/background), so not usable alone.
+  - Confirmed real duplicates: 433 exact file copies within ISIC 2020, 2 within HAM10000 (each within one
+    patient/lesion group), and near-identical HAM10000 images under different lesion_ids
+    (ISIC_0027027/ISIC_0029036, ISIC_0030074/ISIC_0025226): lesion-level grouping alone leaks.
+  - No HAM10000–ISIC 2020 overlap confirmed so far.

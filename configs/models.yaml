@@ -1,0 +1,27 @@
+# Model registry. Keys match `models:` in default.yaml. Change only with a dated entry in docs/decisions.md.
+# D-011 (DECIDED 2026-12-12): every backbone is pretrained on ImageNet-21k and fine-tuned on ImageNet-1k
+# (one pretraining corpus for all; ViTs trained on ImageNet-1k alone are known to be handicapped).
+# ResNet-50 is the BiT ResNetV2-50x1 and EfficientNetV2-S the TF port: the in21k-pretrained variants.
+# D-013: one eval transform for all: bicubic resize of the shorter side to 224, centre crop 224 (crop_pct 1.0),
+#        normalised with each checkpoint's own pretraining mean/std (not fitted on our data).
+image_size: 224
+backbones:
+  resnet50:                     {timm: resnetv2_50x1_bit.goog_in21k_ft_in1k,          family: cnn}
+  efficientnetv2_rw_s:          {timm: tf_efficientnetv2_s.in21k_ft_in1k,             family: cnn}
+  vit_base_patch16_224:         {timm: vit_base_patch16_224.augreg_in21k_ft_in1k,     family: transformer}
+  swin_base_patch4_window7_224: {timm: swin_base_patch4_window7_224.ms_in22k_ft_in1k, family: transformer}
+# D-012: in linear-probe mode every deep model is already "logistic regression on frozen features", so the
+# matched baseline is the same head on non-deep handcrafted colour/texture features.
+baselines:
+  logreg_frozen_features: {features: handcrafted, family: baseline}
+
+probe:                    # linear head on frozen features (train/probe.py)
+  epochs: 30              # max; early stopping on inner validation only
+  patience: 5
+  batch_size: 512
+  lr: 1.0e-3
+  weight_decay_grid: [1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2]   # chosen by mean inner-validation loss
+  standardize: true       # scaler fitted on the training rows of each fit
+  loss: bce               # unweighted (D-015): keeps probabilities calibratable; threshold handles imbalance
+calibration: temperature  # fitted on inner out-of-fold logits only; also report uncalibrated
+ece_bins: 15              # D-014: equal-width bins

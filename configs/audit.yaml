@@ -3,5 +3,7 @@ phash:
   hash_size: 8            # 64-bit perceptual hash
   near_max_distance: 6    # Hamming distance <= this is a near-duplicate candidate (calibrate by visual review)
   workers: 8
+merge_on: exact_file   # exact_file | verified. pHash alone is NOT specific for dermoscopy (D-003):
+                       # different lesions reach distance 0. Near-duplicates are merged only after verification.
 merge_within_cohort_duplicates: true   # duplicates inside a cohort are forced into one group
 cross_cohort_policy: drop_from_train   # when cohort X is held out, drop training images duplicated in X

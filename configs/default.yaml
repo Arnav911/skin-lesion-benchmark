@@ -1,0 +1,30 @@
+# Frozen protocol settings. Change only with a dated note in docs/protocol.md.
+paths:
+  raw: data/raw
+  processed: data/processed
+  splits: data/splits
+  results: results
+seeds: [0, 1, 2]
+task:
+  primary: malignant_vs_benign
+  secondary: melanoma_vs_rest
+cohorts: [ham10000, bcn20000, isic2020, pad_ufes_20, ddi, fitzpatrick17k]
+image_size: 224
+cv:
+  outer: grouped_5fold      # or loso
+  inner: grouped_3fold
+  group_key: patient_id     # falls back to lesion_id where missing
+models:
+  - resnet50
+  - efficientnetv2_rw_s
+  - vit_base_patch16_224
+  - swin_base_patch4_window7_224
+  - logreg_frozen_features  # matched baseline
+training:
+  mode: linear_probe        # full sweep; fine_tune for a subset
+  epochs: 30
+  early_stopping: inner_val_only
+threshold:
+  rule: max_sensitivity_at_specificity
+  min_specificity: 0.80
+scaling_fractions: [0.1, 0.25, 0.5, 0.75, 1.0]

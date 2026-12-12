@@ -1,0 +1,24 @@
+# Core DL
+torch>=2.2
+torchvision>=0.17
+timm>=1.0
+# Data / audit
+numpy
+pandas
+pillow
+opencv-python-headless
+imagehash
+# Stats / ML
+scikit-learn
+scipy
+statsmodels
+# Explainability
+captum
+grad-cam
+# Utils
+pyyaml
+tqdm
+matplotlib
+seaborn
+tensorboard
+jupyter

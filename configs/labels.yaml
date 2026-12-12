@@ -1,0 +1,55 @@
+# Label harmonisation: cohort diagnosis -> malignant (1) / benign (0) / excluded, plus melanoma flag.
+# Change only with a dated entry in docs/decisions.md.
+#
+# Two modes per cohort:
+#   diagnosis lists  : column + malignant/benign/premalignant/exclude lists (case-insensitive).
+#                      Any diagnosis not listed makes the loader fail, so nothing is mapped silently.
+#   binary column    : binary_column + true_values (cohort already ships a malignant flag).
+# melanoma: list of diagnoses, or melanoma_contains (substring match on melanoma_column).
+
+# D-002 (PENDING): actinic keratosis / akiec (includes Bowen's disease) is premalignant.
+premalignant_policy: malignant   # malignant | benign | exclude
+
+cohorts:
+  ham10000:
+    column: dx
+    malignant: [mel, bcc]
+    premalignant: [akiec]
+    benign: [nv, bkl, df, vasc]
+    melanoma: [mel]
+
+  bcn20000:   # codes (Figshare release) and full names (ISIC Archive export)
+    column: [diagnosis, diagnosis_1, diagnosis_3]
+    malignant: [mel, bcc, scc, melanoma, basal cell carcinoma, squamous cell carcinoma, malignant]
+    premalignant: [ak, actinic keratosis]
+    benign: [nv, bkl, df, vasc, nevus, seborrheic keratosis, solar lentigo, lichenoid keratosis,
+             dermatofibroma, vascular lesion, benign]
+    exclude: [unk, unknown, other]
+    melanoma: [mel, melanoma]
+
+  isic2020:
+    binary_column: target
+    true_values: [1]
+    melanoma_column: diagnosis
+    melanoma: [melanoma]
+
+  pad_ufes_20:
+    column: diagnostic
+    malignant: [bcc, mel, scc]
+    premalignant: [ack]
+    benign: [nev, sek]
+    melanoma: [mel]
+
+  ddi:
+    binary_column: malignant
+    true_values: [true, "True", 1]
+    melanoma_column: disease
+    melanoma_contains: melanoma
+
+  fitzpatrick17k:
+    column: three_partition_label
+    malignant: [malignant]
+    benign: [benign]
+    exclude: [non-neoplastic]
+    melanoma_column: label
+    melanoma_contains: melanoma

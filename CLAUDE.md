@@ -29,7 +29,8 @@ Hypotheses H1–H4 and experiments E1–E7 are in docs/protocol.md.
 - data/raw — downloaded cohorts (gitignored); data/splits — released grouped splits; data/audit — contamination lists
 - src/skinbench/ — data, audit, models, train, evaluate, xai, stats, utils
 - scripts/ — entry points; notebooks/ — exploration only, never the source of reported numbers
-- docs/ — protocol, requirements, decisions log
+- docs/ — protocol, requirements, decisions log (docs/decisions.md)
+- tests/ — pytest; run `python -m pytest -q tests`
 
 ## Environment
 - Dev: MacBook (Apple Silicon, PyTorch MPS). Full sweeps: Colab/Kaggle GPU (T4 or better).

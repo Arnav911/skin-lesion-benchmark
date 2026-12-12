@@ -14,3 +14,25 @@ Download each into `data/raw/<name>/`. Confirm the licence and terms on each sou
 Notes
 - HAM10000 and BCN20000 overlap the ISIC Archive: run the cross-dataset duplicate audit before treating either as external.
 - Record download date and file checksums in `data/raw/MANIFEST.csv`.
+
+## Expected layout (what the loaders look for)
+Images may sit anywhere under the cohort folder; they are matched to metadata by file name (without extension).
+
+| Folder | Metadata file the loader searches for | Image id column |
+|---|---|---|
+| data/raw/ham10000/ | `HAM10000_metadata*` | image_id |
+| data/raw/bcn20000/ | `bcn*.csv`, else `metadata.csv` | isic_id / bcn_filename |
+| data/raw/isic2020/ | `train.csv` or `ISIC_2020_Training_GroundTruth*.csv` | image_name |
+| data/raw/pad_ufes_20/ | `metadata.csv` | img_id |
+| data/raw/ddi/ | `ddi_metadata.csv` | DDI_file |
+| data/raw/fitzpatrick17k/ | `fitzpatrick17k.csv` | md5hash |
+
+Column names follow each source's documentation and must be confirmed on download: a loader stops with the
+real column list if they differ, and any diagnosis not mapped in `configs/labels.yaml` stops the build.
+
+## Phase 1 pipeline
+```bash
+python scripts/build_manifest.py     # -> data/processed/manifest.csv + manifest_report.json
+python scripts/audit_duplicates.py   # -> data/audit/ (hashes, contamination list, split groups)
+python scripts/make_splits.py        # -> data/splits/grouped_cv_seed*.csv, loso_seed*.csv
+```

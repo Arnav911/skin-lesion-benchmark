@@ -11,3 +11,5 @@ results/*
 runs/
 *.pt
 *.pth
+*.egg-info/
+.pytest_cache/

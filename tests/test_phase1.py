@@ -174,3 +174,13 @@ def test_test_only_cohort_never_trains(raw):
     assert (lo.loc[pad_rows, "inner_pad_ufes_20"] == -1).all()  # still evaluated as a held-out cohort
     cv = nested_grouped_cv(m, 5, 3, seed=0, test_only=("pad_ufes_20",))
     assert set(cv["cohort"]) == {"ham10000", "ham_b"}
+
+
+def test_embedding_candidates_find_planted_duplicate():
+    from skinbench.audit.embeddings import candidate_pairs
+    rng = np.random.default_rng(0)
+    X = rng.normal(size=(300, 64)).astype(np.float32)
+    X[250] = X[7] + rng.normal(scale=0.05, size=64)  # near-duplicate of row 7
+    ids = pd.Series([f"im{i}" for i in range(300)])
+    p = candidate_pairs(ids, X, min_cosine=0.9, k=5)
+    assert len(p) == 1 and {p.image_a[0], p.image_b[0]} == {"im7", "im250"}

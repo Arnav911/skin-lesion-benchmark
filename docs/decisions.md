@@ -10,7 +10,7 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
 |---|---|---|---|---|---|
 | D-001 | Group key | patient_id, else lesion_id, else image (`group_source` records which) | Patient is the unit that leaks; lesion is the best fallback | DECIDED 2026-12-12 | `data/schema.py` |
 | D-002 | Actinic keratosis (HAM `akiec` incl. Bowen's, PAD `ACK`, BCN AK, DDI/Fitz17k AK) | **Excluded** from the primary task; sensitivity analyses with AK = malignant and AK = benign | AK is a precursor, not cancer; the ISIC Archive itself labels it "Indeterminate". Either forced label adds label noise that differs by cohort. Showing how much the policy moves results supports the paper's thesis | DECIDED 2026-12-12 | `configs/labels.yaml` |
-| D-003 | Near-duplicate detection | pHash proposes candidates only; groups merged on exact file copies until a verifier (deep-embedding cosine + keypoint check + visual review of borderline pairs) is calibrated | pHash is neither specific nor sensitive on dermoscopy (notes below) | PENDING | `configs/audit.yaml` |
+| D-003 | Near-duplicate detection | Cosine of frozen ResNet-50 (IN-21k) features, calibrated by visual review. Merge/drop at cosine ≥ 0.96 for cross-cohort pairs and within HAM10000; exact file copies everywhere; pairs ≥ 0.95 written to a review list. pHash is not used for decisions | pHash is neither specific nor sensitive on dermoscopy; the embedding separates copies from different lesions with a narrow ambiguous band (notes below). Merging errs toward caution: a false merge only keeps two look-alike lesions in one fold | DECIDED 2026-12-12 (guide to confirm cutoff) | `configs/audit.yaml` |
 | D-004 | Within-cohort duplicates | linked groups merged into one split group | Duplicates under different lesion IDs exist in HAM10000 | DECIDED 2026-12-12 | `audit/duplicates.py` |
 | D-005 | Cross-cohort duplicates | pooled CV: merged into one split group; LOSO: training copies of the held-out cohort's images dropped (`inner_<k> = -2`) | The test cohort stays intact; training never sees it | DECIDED 2026-12-12 | `data/splits.py` |
 | D-006 | Pooled CV stratification | outer and inner folds stratified by malignant × cohort | Keeps every fold's case mix comparable | DECIDED 2026-12-12 | `data/splits.py` |
@@ -39,3 +39,16 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
     patient/lesion group), and near-identical HAM10000 images under different lesion_ids
     (ISIC_0027027/ISIC_0029036, ISIC_0030074/ISIC_0025226): lesion-level grouping alone leaks.
   - No HAM10000–ISIC 2020 overlap confirmed so far.
+- D-003 embedding calibration (2026-12-12; ResNet-50 IN-21k features, 43,466 images):
+  - Cosine of known copies: exact files 1.000; synthetic perturbed copies (0-6 % crop, 256 px resize, JPEG q60-90)
+    median 0.958, 5th percentile 0.889; the two confirmed HAM10000 near-duplicates 0.968 and 0.983.
+    Reviewed different-lesion pairs: median 0.76-0.82, 99th percentile 0.88-0.92.
+  - Visual review: all 15 HAM10000-ISIC 2020 pairs at cosine >= 0.97 are the same lesion cropped/scaled
+    differently (pHash missed every one). In the 0.95-0.97 band roughly 2-3 of 6 sampled pairs are the same
+    lesion; below 0.95 none were.
+  - Threshold 0.96 for cross-cohort / within-HAM10000 merging: 61 cross-cohort pairs and 91 pairs in total
+    merged; largest split group stays 115 images (an existing ISIC 2020 patient). At 0.95 or lower transitive
+    merging builds groups of 1,757+ images, and merging within ISIC 2020 builds 13,494-image groups, so
+    within-ISIC pairs (120 different-patient pairs at >= 0.97) are listed for review but not merged.
+  - Limitation to state in the paper: duplicates below the cutoff remain possible (perturbed copies fall as low as
+    0.85-0.89); the audit finds a lower bound on contamination.

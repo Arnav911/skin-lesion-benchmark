@@ -2,6 +2,7 @@
 
   python scripts/run_cv.py --model resnet50 --design grouped_cv --seed 0
   python scripts/run_cv.py --model all --design loso --seed all
+  python scripts/run_cv.py --model controls --design grouped_cv --seed all   # E1 negative controls
   python scripts/run_cv.py --model resnet50 --design grouped_cv --seed 0 --fraction 0.25   # scaling curve
 
 Outputs in results/<design>/<model>/seed<s>[_frac<f>]/:
@@ -93,7 +94,7 @@ def run(model: str, design: str, seed: int, fraction: float, cfg: dict, mcfg: di
     pd.DataFrame(metrics).to_csv(out / "fold_metrics.csv", index=False)
     (out / "run.json").write_text(json.dumps({
         "model": model, "design": design, "seed": seed, "train_fraction": fraction,
-        "timm": mcfg["backbones"].get(model, {}).get("timm") or mcfg["baselines"][model]["features"],
+        "timm": mcfg["backbones"].get(model, {}).get("timm") or {**mcfg["baselines"], **mcfg.get("negative_controls", {})}[model]["features"],
         "probe": p, "threshold_rule": cfg["threshold"], "git_commit": git_commit(),
         "python": platform.python_version(), "torch": torch.__version__, "sklearn": sklearn.__version__,
         "seconds": round(time.time() - t0, 1),
@@ -111,7 +112,7 @@ def main() -> None:
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     cfg, mcfg = load_yaml(args.config), load_yaml(args.models)
-    models = cfg["models"] if args.model == "all" else [args.model]
+    models = {"all": cfg["models"], "controls": cfg["negative_controls"]}.get(args.model, [args.model])
     seeds = cfg["seeds"] if args.seed == "all" else [int(args.seed)]
     for m in models:
         for s in seeds:

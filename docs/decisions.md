@@ -25,6 +25,8 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
 | D-015 | Probe training | AdamW lr 1e-3, batch 512, ≤ 30 epochs, patience 5, unweighted BCE; weight decay from {1e-5 … 1e-2} by mean inner-val loss; final refit for the median inner best epoch; temperature and locked threshold fitted on inner out-of-fold logits | Test data never chooses anything (unit-tested); unweighted loss keeps probabilities calibratable | DECIDED 2026-12-12 | `train/probe.py` |
 | D-016 | BCN20000 extra classes | "Melanoma metastasis" (633) and "Scar" (314) excluded; blank diagnosis (1,156) excluded; diagnosis_3, falling back to diagnosis_2 | Metastases and scars are not primary skin lesions; unlabelled images cannot be scored | DECIDED 2026-12-12 | `configs/labels.yaml` |
 | D-017 | Probe search range (supersedes the limits in D-015) | ≤ 200 epochs, patience 10; weight decay from {0, 1e-3, 1e-2, 1e-1, 1, 10} | The first full sweep (2026-12-12) chose the 30-epoch cap in 88 % of inner fits and the smallest weight decay (1e-5) in 90 %, with median temperature 0.75: the search was truncated, not deciding. With the wider range, early stopping ends inside the range and temperatures sit near 1. `scripts/aggregate.py` reports edge-of-grid rates on every run (`selection_check.csv`). The truncated-search results are kept as a sensitivity analysis | DECIDED 2026-12-12 | `configs/models.yaml` |
+| D-018 | E1 level 4: source-only negative control | Two lesion-free feature sets run through the identical probe, splits and statistics: `source_pixels` (16 cues from the outer 10 % ring and corners of the 224 px model input: colour, vignette, darkness, sharpness/noise, illumination gradient) and `source_file` (original width, height, aspect, megapixels, file size, JPEG bytes per pixel, PNG flag). Plus a source-prior reference (score = training-fold malignant rate of the image's cohort, or cohort + HAM10000 site) and a cohort-identifiability probe for every feature set. Shortcut evidence = pooled AUROC well above 0.5 for any of these; the paper's primary pooled metric is therefore paired with mean within-cohort AUROC | The lesion is centred, so the ring carries acquisition, not pathology; a unit test checks that changing the central region changes no feature. File cues are partly artefacts of our ISIC 2020 download (D-010) and are reported with that caveat | DECIDED 2026-12-13 | `audit/source_features.py`, `scripts/source_audit.py` |
+| D-019 | Primary discrimination metric for pooled grouped CV | **mean within-cohort AUROC**; pooled AUROC reported alongside, never alone | E1 (2026-12-13): scoring each image only by its cohort's training-fold malignant rate gives pooled AUROC 0.864, so pooled AUROC mostly measures cohort identity when prevalence differs (BCN20000 52 %, ISIC 2020 1.8 %). Deep models: pooled 0.93-0.95 vs within-cohort 0.83-0.87 | DECIDED 2026-12-13 | `scripts/source_audit.py` |
 
 ## Notes
 - D-002 effect on the data so far: HAM10000 10,015 → 9,688 images (327 akiec), DDI 656 → 652;
@@ -59,3 +61,17 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
   1,000 replicates, averaged over seeds); Friedman is reported as secondary. Adding PAD-UFES-20 and
   Fitzpatrick17k raises the block count to 6.
 - In-domain AUROC (grouped CV) pools the outer-test predictions of the five outer-fold models within each cohort.
+- D-018 results (2026-12-13, 3 seeds; `results/summary/source_*.csv`, `cohort_identity.csv`):
+  - Source prior: cohort alone, pooled AUROC 0.864; cohort + HAM10000 site 0.874, and site alone ranks
+    HAM10000 images at AUROC 0.755 (vidir_molemax 0.7 % malignant vs rosendahl 32 %).
+  - `source_pixels` control: pooled 0.867, mean within-cohort 0.687 (ISIC 2020 0.752, HAM10000 0.717,
+    BCN20000 0.592); LOSO ISIC 2020 0.781, above every deep model (0.72-0.76).
+  - `source_file` control: pooled 0.879 but within-cohort 0.578: mostly a cohort marker (identifies the cohort
+    with balanced accuracy 1.00).
+  - Cohort identifiable from frozen features: balanced accuracy 0.94-0.99 (deep), 0.90 (handcrafted), 0.84
+    (`source_pixels`); chance 0.33.
+  - Interpretation: the strongest `source_pixels` cues are ring and corner brightness/colour (single-feature AUROC
+    up to 0.74 in ISIC 2020, corners alone 0.70); dark-fraction/vignette cues are weak. Corners rarely contain the
+    lesion, so this is context (camera, clinic, surrounding skin / patient phenotype), not lesion spill-over.
+    The paper calls these "lesion-free context cues", not purely acquisition. A segmentation-masked variant
+    would tighten this (future work / limitation).

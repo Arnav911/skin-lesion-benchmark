@@ -2,6 +2,7 @@
 
   python scripts/extract_features.py --model resnet50          # one backbone
   python scripts/extract_features.py --model all               # every backbone + handcrafted baseline
+  python scripts/extract_features.py --model controls          # E1 source-only negative controls (D-018)
 
 Writes data/processed/features/<model>.npy and <model>.ids.csv. Skips images already extracted.
 """
@@ -15,6 +16,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
+from skinbench.audit.source_features import source_file_features, source_pixel_features
 from skinbench.models.backbones import build_backbone, extract_features, feature_paths, save_features
 from skinbench.models.handcrafted import handcrafted_features
 from skinbench.utils.config import load_yaml, resolve
@@ -35,7 +37,10 @@ def main() -> None:
 
     manifest = pd.read_csv(resolve(cfg["paths"]["processed"]) / "manifest.csv")
     fdir = resolve(cfg["paths"]["processed"]) / "features"
-    keys = cfg["models"] if args.model == "all" else [args.model]
+    keys = {"all": cfg["models"], "controls": cfg["negative_controls"]}.get(args.model, [args.model])
+    tabular = {"handcrafted": handcrafted_features, "source_pixels": source_pixel_features,
+               "source_file": source_file_features}
+    non_deep = {**mcfg["baselines"], **mcfg.get("negative_controls", {})}
     device = get_device()
     for key in keys:
         f, ids_path = feature_paths(fdir, key)
@@ -45,9 +50,10 @@ def main() -> None:
             logging.info("%s: up to date", key)
             continue
         t0 = time.time()
-        if key in mcfg["baselines"]:
+        if key in non_deep:
+            fn = tabular[non_deep[key]["features"]]
             with ProcessPoolExecutor(args.workers) as ex:
-                X = np.stack(list(ex.map(handcrafted_features, todo["path"], chunksize=64)))
+                X = np.stack(list(ex.map(fn, todo["path"], chunksize=64)))
         else:
             model = build_backbone(mcfg["backbones"][key]["timm"], pretrained=True)
             X = extract_features(model, todo["path"].tolist(), device, mcfg["image_size"], args.batch_size, args.workers)

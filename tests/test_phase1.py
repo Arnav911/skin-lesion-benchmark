@@ -7,7 +7,8 @@ import pytest
 from PIL import Image
 
 from skinbench.audit.duplicates import duplicate_pairs, hash_images, near_pairs, split_groups
-from skinbench.audit.source_features import SOURCE_FEATURES, source_features
+from skinbench.audit.source_features import (SOURCE_FILE_FEATURES, SOURCE_PIXEL_FEATURES, pixel_cues,
+                                              source_file_features, source_pixel_features)
 from skinbench.data.cohorts import load_cohort
 from skinbench.data.labels import UnmappedDiagnosisError, harmonise
 from skinbench.data.schema import validate_manifest
@@ -130,8 +131,18 @@ def test_leakage_check_catches_violation():
 
 def test_source_features(raw):
     p = next((raw / "ham10000" / "images").glob("*.jpg"))
-    feats = source_features(p)
-    assert list(feats) == SOURCE_FEATURES and feats["width"] == 128
+    assert source_pixel_features(p).shape == (len(SOURCE_PIXEL_FEATURES),)
+    f = source_file_features(p)
+    assert f.shape == (len(SOURCE_FILE_FEATURES),) and f[0] == 128
+
+
+def test_source_pixel_cues_never_read_the_lesion():
+    """Negative control must be lesion-free: changing the centre of the image changes no feature."""
+    rng = np.random.default_rng(0)
+    x = rng.uniform(0, 255, (224, 224, 3)).astype(np.float32)
+    y = x.copy()
+    y[30:194, 30:194] = rng.uniform(0, 255, (164, 164, 3))
+    assert np.allclose(pixel_cues(x), pixel_cues(y))
 
 
 def test_bcn_coalesces_diagnosis_columns_and_excludes():

@@ -21,6 +21,9 @@ models:
   - vit_base_patch16_224
   - swin_base_patch4_window7_224
   - logreg_frozen_features  # matched baseline
+negative_controls:          # E1 level 4 (D-018); run with --model controls
+  - source_pixels
+  - source_file
 training:
   mode: linear_probe        # full sweep; fine_tune for a subset
   epochs: 30

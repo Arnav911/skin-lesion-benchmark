@@ -14,6 +14,11 @@ backbones:
 # matched baseline is the same head on non-deep handcrafted colour/texture features.
 baselines:
   logreg_frozen_features: {features: handcrafted, family: baseline}
+# D-018: E1 level-4 source-only negative controls: same probe, splits and statistics, lesion-free inputs
+# (audit/source_features.py). Not part of the model comparison (default.yaml `negative_controls`).
+negative_controls:
+  source_pixels: {features: source_pixels, family: negative_control}
+  source_file:   {features: source_file,   family: negative_control}
 
 probe:                    # linear head on frozen features (train/probe.py)
   epochs: 200             # max; early stopping on inner validation only (D-017)

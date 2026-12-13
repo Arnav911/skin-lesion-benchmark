@@ -53,21 +53,25 @@ def build_cards(models: list[str], manifest: pd.DataFrame) -> pd.DataFrame:
 
 
 def h2_test(cards: pd.DataFrame) -> pd.DataFrame:
-    avg = cards.groupby(["model", "held_out"])[CARD_COLUMNS + ["external_drop"]].mean().reset_index()
+    """Within-held-out-cohort Spearman of each card value with two outcomes:
+    external_drop (the H2 outcome) and test_auroc, which shares no term with the card. A predictor linked to
+    external_drop but not to test_auroc is coupled through indomain_auroc, not predictive of transfer."""
+    avg = cards.groupby(["model", "held_out"])[CARD_COLUMNS + ["external_drop", "test_auroc"]].mean().reset_index()
     rows = []
-    for p in [c for c in CARD_COLUMNS if c != "indomain_auroc"]:
-        rho, pv = stratified_spearman(avg[p].to_numpy(), avg["external_drop"].to_numpy(), avg["held_out"].to_numpy())
-        rows.append({"predictor": p, "role": "primary" if p == PRIMARY else "secondary", "rho_within_cohort": rho,
-                     "p_perm": pv, "n_points": len(avg), "n_strata": avg["held_out"].nunique()})
+    for outcome in ("external_drop", "test_auroc"):
+        for p in [c for c in CARD_COLUMNS if c != "indomain_auroc"]:
+            rho, pv = stratified_spearman(avg[p].to_numpy(), avg[outcome].to_numpy(), avg["held_out"].to_numpy())
+            rows.append({"outcome": outcome, "predictor": p, "role": "primary" if p == PRIMARY else "secondary",
+                         "rho_within_cohort": rho, "p_perm": pv, "n_points": len(avg),
+                         "n_strata": avg["held_out"].nunique()})
     df = pd.DataFrame(rows)
-    sec = df["role"] == "secondary"
-    order = df.loc[sec, "p_perm"].sort_values().index
-    running, holm = 0.0, {}
-    for r, i in enumerate(order):
-        running = max(running, min(1.0, (len(order) - r) * df.loc[i, "p_perm"]))
-        holm[i] = running
-    df["p_holm"] = df.index.map(holm).astype(float)
-    df.loc[~sec, "p_holm"] = df.loc[~sec, "p_perm"]
+    df["p_holm"] = df["p_perm"]
+    for outcome in ("external_drop", "test_auroc"):
+        sec = df.index[(df["outcome"] == outcome) & (df["role"] == "secondary")]
+        running = 0.0
+        for r, i in enumerate(df.loc[sec, "p_perm"].sort_values().index):
+            running = max(running, min(1.0, (len(sec) - r) * df.loc[i, "p_perm"]))
+            df.loc[i, "p_holm"] = running
     return df
 
 
@@ -110,7 +114,7 @@ def scatter_figure(cards: pd.DataFrame, h2: pd.DataFrame, out: Path) -> None:
     fig, ax = plt.subplots(figsize=(4.2, 3.0))
     for i, (k, g) in enumerate(avg.groupby("held_out")):
         ax.scatter(g[PRIMARY], g["external_drop"], s=26, color=SERIES[i], edgecolor="white", linewidth=1, label=k)
-    r = h2.set_index("predictor").loc[PRIMARY]
+    r = h2[(h2["outcome"] == "external_drop") & (h2["predictor"] == PRIMARY)].iloc[0]
     ax.set_xlabel("train - inner-val AUROC gap (inner folds)", fontsize=7, color=INK2)
     ax.set_ylabel("in-domain AUROC - held-out AUROC", fontsize=7, color=INK2)
     ax.set_title("Inner-fold gap vs external drop, one point per model x held-out cohort", fontsize=8, color=INK,

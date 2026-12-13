@@ -82,3 +82,17 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
   Fitzpatrick17k pair with a training cohort reaches 0.96. Fitzpatrick17k FST: I-II 304, III-IV 582, V-VI 134,
   unknown 39; DDI V-VI 207; PAD-UFES-20 V-VI only 8 (equity analysis therefore rests on DDI and Fitzpatrick17k).
   Leave-one-source-out now has 6 held-out units (4 training cohorts + 2 test-only), so Friedman has 6 blocks.
+- D-021 results (2026-12-14, LOSO, 5 models x 6 held-out cohorts, 3 seeds; `results/summary/h2_test.csv`):
+  - Primary: train-val AUROC gap vs external drop, within-cohort Spearman 0.10, permutation p 0.66: **H2 not
+    supported** for frozen-feature probes (gap vs held-out AUROC: rho 0.18, p 0.40). Other external_drop
+    predictors: all Holm p >= 0.36 except cohort_spread (artefact, below).
+  - Exploratory (secondary, one of five): val-loss non-monotonicity vs held-out AUROC rho 0.55, Holm p 0.034;
+    best epoch 0.44, Holm p 0.12. Direction: bumpier / longer-training inner curves go with *higher* held-out
+    AUROC. Not pre-specified as primary, partly shared with model identity (5 models), so reported as
+    hypothesis-generating only.
+  - `cohort_spread` vs external_drop rho -0.75 (p 0.0004) is an artefact: it correlates with indomain_auroc
+    (-0.68), which is part of external_drop, and not with test_auroc (-0.22, p 0.32). Reported as such; the
+    script now tests test_auroc as a second outcome for every predictor.
+  - Observed instead: deep models raise in-domain AUROC but their external drop grows with it (ResNet-50 drop
+    0.19 on BCN20000 vs 0.11 for the handcrafted baseline); per-epoch held-out curves fall while inner-val curves
+    rise on BCN20000, DDI and ISIC 2020 (cards, seed 0).

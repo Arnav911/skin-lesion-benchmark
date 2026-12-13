@@ -12,5 +12,5 @@ embedding:                # D-003: cosine of frozen ResNet-50 (ImageNet-21k) fea
   k: 10
   review_min_cosine: 0.95   # pairs at or above this are written to embedding_candidates.csv for review
   merge_min_cosine: 0.96    # cross-cohort pairs always merged/excluded at or above this
-  merge_within_cohorts: [ham10000, bcn20000]   # within-cohort merging only where it does not chain: ISIC 2020 has patients
+  merge_within_cohorts: [ham10000, bcn20000, fitzpatrick17k]   # within-cohort merging only where it does not chain: ISIC 2020 has patients
                                      # with hundreds of similar nevi (merging there builds 13k-image groups)

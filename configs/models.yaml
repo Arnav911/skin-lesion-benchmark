@@ -16,11 +16,11 @@ baselines:
   logreg_frozen_features: {features: handcrafted, family: baseline}
 
 probe:                    # linear head on frozen features (train/probe.py)
-  epochs: 30              # max; early stopping on inner validation only
-  patience: 5
+  epochs: 200             # max; early stopping on inner validation only (D-017)
+  patience: 10
   batch_size: 512
   lr: 1.0e-3
-  weight_decay_grid: [1.0e-5, 1.0e-4, 1.0e-3, 1.0e-2]   # chosen by mean inner-validation loss
+  weight_decay_grid: [0.0, 1.0e-3, 1.0e-2, 1.0e-1, 1.0, 10.0]   # chosen by mean inner-validation loss
   standardize: true       # scaler fitted on the training rows of each fit
   loss: bce               # unweighted (D-015): keeps probabilities calibratable; threshold handles imbalance
 calibration: temperature  # fitted on inner out-of-fold logits only; also report uncalibrated

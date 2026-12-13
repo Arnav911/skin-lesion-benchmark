@@ -24,6 +24,7 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
 | D-014 | ECE | 15 equal-width bins on P(malignant); calibration slope/intercept and Brier also reported | ECE alone is bin-sensitive; slope/intercept are bin-free | DECIDED 2026-12-12 | `configs/models.yaml` |
 | D-015 | Probe training | AdamW lr 1e-3, batch 512, ≤ 30 epochs, patience 5, unweighted BCE; weight decay from {1e-5 … 1e-2} by mean inner-val loss; final refit for the median inner best epoch; temperature and locked threshold fitted on inner out-of-fold logits | Test data never chooses anything (unit-tested); unweighted loss keeps probabilities calibratable | DECIDED 2026-12-12 | `train/probe.py` |
 | D-016 | BCN20000 extra classes | "Melanoma metastasis" (633) and "Scar" (314) excluded; blank diagnosis (1,156) excluded; diagnosis_3, falling back to diagnosis_2 | Metastases and scars are not primary skin lesions; unlabelled images cannot be scored | DECIDED 2026-12-12 | `configs/labels.yaml` |
+| D-017 | Probe search range (supersedes the limits in D-015) | ≤ 200 epochs, patience 10; weight decay from {0, 1e-3, 1e-2, 1e-1, 1, 10} | The first full sweep (2026-12-12) chose the 30-epoch cap in 88 % of inner fits and the smallest weight decay (1e-5) in 90 %, with median temperature 0.75: the search was truncated, not deciding. With the wider range, early stopping ends inside the range and temperatures sit near 1. `scripts/aggregate.py` reports edge-of-grid rates on every run (`selection_check.csv`). The truncated-search results are kept as a sensitivity analysis | DECIDED 2026-12-12 | `configs/models.yaml` |
 
 ## Notes
 - D-002 effect on the data so far: HAM10000 10,015 → 9,688 images (327 akiec), DDI 656 → 652;
@@ -52,3 +53,9 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
     within-ISIC pairs (120 different-patient pairs at >= 0.97) are listed for review but not merged.
   - Limitation to state in the paper: duplicates below the cutoff remain possible (perturbed copies fall as low as
     0.85-0.89); the audit finds a lower bound on contamination.
+- D-017 statistics (2026-12-12): with 4 LOSO held-out cohorts the Friedman test and Wilcoxon vs baseline cannot
+  reach p < 0.05 (minimum two-sided Wilcoxon p with 4 blocks is 0.125). Primary model-vs-baseline evidence is
+  therefore the per-cohort AUROC difference with a 95 % paired cluster-bootstrap CI (resampling patients/lesions,
+  1,000 replicates, averaged over seeds); Friedman is reported as secondary. Adding PAD-UFES-20 and
+  Fitzpatrick17k raises the block count to 6.
+- In-domain AUROC (grouped CV) pools the outer-test predictions of the five outer-fold models within each cohort.

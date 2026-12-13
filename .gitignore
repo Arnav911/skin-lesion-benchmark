@@ -18,3 +18,5 @@ data/audit/*
 !data/audit/.gitkeep
 data/splits/*
 !data/splits/.gitkeep
+run_cv_all.log
+*.log

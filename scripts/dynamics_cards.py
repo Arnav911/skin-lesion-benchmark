@@ -117,7 +117,7 @@ def scatter_figure(cards: pd.DataFrame, h2: pd.DataFrame, out: Path) -> None:
     r = h2[(h2["outcome"] == "external_drop") & (h2["predictor"] == PRIMARY)].iloc[0]
     ax.set_xlabel("train - inner-val AUROC gap (inner folds)", fontsize=7, color=INK2)
     ax.set_ylabel("in-domain AUROC - held-out AUROC", fontsize=7, color=INK2)
-    ax.set_title("Inner-fold gap vs external drop, one point per model x held-out cohort", fontsize=8, color=INK,
+    ax.set_title("Inner-fold gap vs external drop (model x held-out cohort)", fontsize=8, color=INK,
                  loc="left")
     ax.text(0.01, 0.98, f"within-cohort Spearman {r['rho_within_cohort']:.2f}, permutation p {r['p_perm']:.3f}",
             transform=ax.transAxes, fontsize=6.5, color=INK2, va="top")

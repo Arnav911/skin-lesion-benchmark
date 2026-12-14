@@ -18,6 +18,18 @@ def logit(p: np.ndarray) -> np.ndarray:
     return np.log(p / (1 - p))
 
 
+def fast_auroc(y: np.ndarray, s: np.ndarray) -> float:
+    """Mann-Whitney AUROC (ties averaged); NaN when only one class is present. For bootstrap loops."""
+    from scipy.stats import rankdata
+    y = np.asarray(y).astype(bool)
+    n1 = int(y.sum())
+    n0 = len(y) - n1
+    if n1 == 0 or n0 == 0:
+        return float("nan")
+    r = rankdata(s)
+    return float((r[y].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
 def ece(y: np.ndarray, p: np.ndarray, n_bins: int = 15) -> float:
     """Expected calibration error, equal-width bins on the predicted probability of class 1."""
     edges = np.linspace(0, 1, n_bins + 1)

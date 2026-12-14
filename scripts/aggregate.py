@@ -25,6 +25,7 @@ from sklearn.metrics import roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from skinbench.evaluate.metrics import fast_auroc  # noqa: E402
 from skinbench.utils.config import load_yaml  # noqa: E402
 
 RES = ROOT / "results"
@@ -36,7 +37,8 @@ METRICS = ["auroc", "auprc", "brier", "ece", "cal_slope", "cal_intercept", "sens
 
 def read_all(design: str, name: str) -> pd.DataFrame:
     frames = []
-    for p in sorted((RES / design).glob(f"*/seed*/{name}")):
+    # full-data runs only; seed0_frac* directories are E2 scaling runs (D-022)
+    for p in sorted((RES / design).glob(f"*/seed[0-9]/{name}")):
         df = pd.read_csv(p)
         df["model"], df["seed"] = p.parts[-3], int(p.parts[-2].removeprefix("seed"))
         frames.append(df)
@@ -85,14 +87,6 @@ def friedman(models: list[str]) -> pd.DataFrame:
         rows.append(dict(comparison=f"{m} vs {BASELINE}", n_blocks=len(piv),
                          statistic=float((piv[m] - piv[BASELINE]).mean()), p=pv, p_holm=ph))
     return pd.DataFrame(rows)
-
-
-def fast_auroc(y: np.ndarray, s: np.ndarray) -> float:
-    """Mann-Whitney AUROC (ties averaged)."""
-    r = stats.rankdata(s)
-    n1 = y.sum()
-    n0 = len(y) - n1
-    return float((r[y == 1].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
 
 
 def delta_vs_baseline(models: list[str], seed: int = 0) -> pd.DataFrame:

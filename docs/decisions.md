@@ -30,6 +30,7 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
 | D-020 | Fitzpatrick17k availability and PAD-UFES-20 source | Fitzpatrick17k: only the 1,083 of 4,497 neoplastic images hosted on atlasdermatologico.com.br are retrievable (every md5 matches the release); the 3,408 dermaamin.com links return 404, so the set is **1,059 images** after excluding 24 actinic keratosis. PAD-UFES-20: official Mendeley archive, SHA-256 verified; 1,568 images (730 ACK excluded), 969 patients/lesion groups | The retrievable Fitzpatrick17k subset is not a random sample (atlas-specific mix: 257 BCC, 212 SCC, 83 melanoma, plus mycosis fungoides, Kaposi sarcoma, porokeratosis), so it is reported as a test-only external set with that limitation, never pooled. Its 22 near-identical pairs are merged into one group so bootstrap CIs do not double-count | DECIDED 2026-12-13 | `scripts/download_fitzpatrick17k.py`, `configs/audit.yaml` |
 | D-021 | E2 card and H2 test | Card per model x held-out cohort x seed from inner folds only: train-val AUROC gap (**primary H2 predictor**), val-train loss gap, inner-fold SD, val-loss non-monotonicity, best epoch, spread of within-cohort OOF AUROC; outcome external_drop = mean within-cohort inner-OOF AUROC - held-out AUROC. Test: Spearman after ranking within each held-out cohort (seed-averaged), permutation p (10,000, shuffled within cohort); Holm over secondary predictors | Between-cohort differences dominate the drop (DDI vs HAM10000), so an unstratified correlation would mostly measure which cohort is held out. The held-out curve is plotted as monitor only; a unit test checks card values never read it. DDI and Fitzpatrick17k share one training pool, so their card values coincide | DECIDED 2026-12-13 | `evaluate/dynamics.py`, `scripts/dynamics_cards.py` |
 | D-022 | E2 data-scaling curves | LOSO, seed 0, training fractions {0.1, 0.25, 0.5, 0.75, 1.0} of training *groups*; subsets nested (one seeded order, first k) and stratified by cohort x group label; held-out cohort and inner-fold assignment unchanged; same probe search (D-017) at every fraction. Summary: AUROC gain per doubling (OLS on log2 fraction), in-domain (mean within-cohort inner OOF) vs held-out | Nesting removes subset noise between fractions; cohort stratification keeps the training mix fixed so the curve measures quantity, not composition. One seed only (compute); between-fraction differences under ~0.02 are within seed noise (LOSO seed SD up to 0.023) | DECIDED 2026-12-14 | `train/probe.py::subsample_groups`, `scripts/scaling_curves.py` |
+| D-023 | E5 equity analysis | LOSO held-out predictions of DDI and Fitzpatrick17k (primary; FST I-II, III-IV, V-VI; unknown excluded) and PAD-UFES-20 (secondary; III-IV vs I-II only, V-VI n = 8). Per group: AUROC, sensitivity/specificity at the threshold locked on inner validation, ECE; nothing refitted per group. 95 % CI: 2,000 cluster-bootstrap draws, split groups resampled within each FST group, same draw for all models (paired). **Primary**: AUROC gap V-VI minus I-II, equal-weight mean of DDI and Fitzpatrick17k, Holm over the 5 models; also gap minus the handcrafted baseline's gap. Groups need >= 10 cases per class. Sensitivity analysis `in_scope`: malignant cases restricted to diagnoses the training cohorts contain (melanoma, BCC, SCC) | A deployed model is not recalibrated per skin type, so locked-threshold rates are the clinically relevant ones. DDI V-VI malignancies are mostly mycosis fungoides (26/48), absent from training, so the unrestricted contrast mixes skin type with diagnosis mix | DECIDED 2026-12-14 | `stats/equity.py`, `scripts/equity.py` |
 
 ## Notes
 - D-002 effect on the data so far: HAM10000 10,015 → 9,688 images (327 akiec), DDI 656 → 652;
@@ -127,4 +128,22 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
   - No curve has plateaued at 100 % for deep models; the handcrafted baseline flattens in-domain after 50 %.
   - Single seed: individual held-out curves are noisy (e.g. ResNet-50 on ISIC 2020 peaks at 50 %); only the
     averaged slopes are interpreted.
+- D-023 results (2026-12-14, LOSO, 3 seeds; `results/summary/equity_strata.csv`, `equity_gaps.csv`,
+  `results/figures/equity_fst.png`):
+  - Direction is consistent: every deep model has lower AUROC on Fitzpatrick V-VI than I-II (DDI+Fitz17k mean
+    -0.03 to -0.12); the handcrafted baseline does not (+0.03). Primary test: only Swin-B reaches nominal
+    significance (-0.115, CI -0.202 to -0.020, p 0.011) and none survives Holm (Swin-B p_holm 0.055). Swin-B's
+    gap is also larger than the baseline's (difference -0.142, CI -0.252 to -0.031).
+  - `in_scope` (melanoma/BCC/SCC only) makes the gaps larger, not smaller: ViT-B -0.121 (CI -0.222 to -0.018),
+    Swin-B -0.132 (-0.243 to -0.022), Holm p 0.093 each. So the deficit is not explained by DDI's out-of-scope
+    diagnoses, but DDI V-VI then has only 16 malignant cases.
+  - Sensitivity at the locked threshold is lower on V-VI for ResNet-50 (-0.131, CI -0.218 to -0.039) and
+    EfficientNetV2-S (-0.113, -0.215 to -0.009): more V-VI cancers missed at the same operating point. DDI
+    ResNet-50: sensitivity 0.79 (I-II) vs 0.57 (V-VI).
+  - III-IV is not worse than I-II (DDI III-IV is the best group for every model; III-IV minus I-II AUROC
+    +0.03 to +0.07). PAD-UFES-20 III-IV vs I-II: -0.01 to -0.07, all CIs include 0.
+  - Locked thresholds do not transfer to Fitzpatrick17k (prevalence 0.67): sensitivity 0.80-1.00 but
+    specificity 0.05-0.52 for deep models; this belongs to E7.
+  - Power: the 95 % CI of the pooled AUROC gap is about +/- 0.09, so gaps below ~0.1 cannot be confirmed with
+    341 V-VI images (138 malignant). Report as "consistent direction, underpowered", not as "no gap".
 

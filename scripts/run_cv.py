@@ -63,7 +63,7 @@ def run(model: str, design: str, seed: int, fraction: float, cfg: dict, mcfg: di
         k = col[len("inner_"):]
         inner = splits[col].to_numpy().copy()
         if fraction < 1:  # subsample training groups only; test and inner fold labels unchanged
-            keep = subsample_groups(splits["group"].to_numpy(), y, fraction, seed)
+            keep = subsample_groups(splits["group"].to_numpy(), y, fraction, seed, splits["cohort"].to_numpy())
             inner[(inner >= 0) & ~keep] = -2
         r = run_outer(X, y, inner, base, p["weight_decay_grid"], min_spec)
         ti, z = r["test_index"], r["test_logit"]

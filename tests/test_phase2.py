@@ -97,6 +97,20 @@ def test_subsample_groups_keeps_whole_groups():
     assert (kept["min"] == kept["max"]).all() and 20 <= m.sum() / 3 <= 30
 
 
+def test_subsample_groups_nested_and_cohort_stratified():
+    g = np.arange(400)
+    y = (g % 4 == 0).astype(int)
+    s = np.where(g < 300, "big", "small")
+    masks = [subsample_groups(g, y, f, seed=3, strata=s) for f in (0.1, 0.25, 0.5, 0.75)]
+    for a, b in zip(masks, masks[1:]):
+        assert not (a & ~b).any()  # nested
+    m = masks[1]
+    for st in ("big", "small"):
+        for lab in (0, 1):
+            cell = (s == st) & (y == lab)
+            assert abs(m[cell].mean() - 0.25) < 0.02  # cohort x label mix preserved
+
+
 def test_feature_extraction_shapes(tmp_path):
     paths = []
     for i in range(3):

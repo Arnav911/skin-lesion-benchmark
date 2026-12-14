@@ -29,6 +29,7 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
 | D-019 | Primary discrimination metric for pooled grouped CV | **mean within-cohort AUROC**; pooled AUROC reported alongside, never alone | E1 (2026-12-13): scoring each image only by its cohort's training-fold malignant rate gives pooled AUROC 0.864, so pooled AUROC mostly measures cohort identity when prevalence differs (BCN20000 52 %, ISIC 2020 1.8 %). Deep models: pooled 0.93-0.95 vs within-cohort 0.83-0.87 | DECIDED 2026-12-13 | `scripts/source_audit.py` |
 | D-020 | Fitzpatrick17k availability and PAD-UFES-20 source | Fitzpatrick17k: only the 1,083 of 4,497 neoplastic images hosted on atlasdermatologico.com.br are retrievable (every md5 matches the release); the 3,408 dermaamin.com links return 404, so the set is **1,059 images** after excluding 24 actinic keratosis. PAD-UFES-20: official Mendeley archive, SHA-256 verified; 1,568 images (730 ACK excluded), 969 patients/lesion groups | The retrievable Fitzpatrick17k subset is not a random sample (atlas-specific mix: 257 BCC, 212 SCC, 83 melanoma, plus mycosis fungoides, Kaposi sarcoma, porokeratosis), so it is reported as a test-only external set with that limitation, never pooled. Its 22 near-identical pairs are merged into one group so bootstrap CIs do not double-count | DECIDED 2026-12-13 | `scripts/download_fitzpatrick17k.py`, `configs/audit.yaml` |
 | D-021 | E2 card and H2 test | Card per model x held-out cohort x seed from inner folds only: train-val AUROC gap (**primary H2 predictor**), val-train loss gap, inner-fold SD, val-loss non-monotonicity, best epoch, spread of within-cohort OOF AUROC; outcome external_drop = mean within-cohort inner-OOF AUROC - held-out AUROC. Test: Spearman after ranking within each held-out cohort (seed-averaged), permutation p (10,000, shuffled within cohort); Holm over secondary predictors | Between-cohort differences dominate the drop (DDI vs HAM10000), so an unstratified correlation would mostly measure which cohort is held out. The held-out curve is plotted as monitor only; a unit test checks card values never read it. DDI and Fitzpatrick17k share one training pool, so their card values coincide | DECIDED 2026-12-13 | `evaluate/dynamics.py`, `scripts/dynamics_cards.py` |
+| D-022 | E2 data-scaling curves | LOSO, seed 0, training fractions {0.1, 0.25, 0.5, 0.75, 1.0} of training *groups*; subsets nested (one seeded order, first k) and stratified by cohort x group label; held-out cohort and inner-fold assignment unchanged; same probe search (D-017) at every fraction. Summary: AUROC gain per doubling (OLS on log2 fraction), in-domain (mean within-cohort inner OOF) vs held-out | Nesting removes subset noise between fractions; cohort stratification keeps the training mix fixed so the curve measures quantity, not composition. One seed only (compute); between-fraction differences under ~0.02 are within seed noise (LOSO seed SD up to 0.023) | DECIDED 2026-12-14 | `train/probe.py::subsample_groups`, `scripts/scaling_curves.py` |
 
 ## Notes
 - D-002 effect on the data so far: HAM10000 10,015 → 9,688 images (327 akiec), DDI 656 → 652;
@@ -82,6 +83,23 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
   Fitzpatrick17k pair with a training cohort reaches 0.96. Fitzpatrick17k FST: I-II 304, III-IV 582, V-VI 134,
   unknown 39; DDI V-VI 207; PAD-UFES-20 V-VI only 8 (equity analysis therefore rests on DDI and Fitzpatrick17k).
   Leave-one-source-out now has 6 held-out units (4 training cohorts + 2 test-only), so Friedman has 6 blocks.
+- Full rerun v2 (2026-12-14, 4 training cohorts + 2 test-only, D-017 search, 3 seeds; `results/summary/`;
+  the D-018 numbers above were from 3 cohorts and are superseded by these):
+  - LOSO AUROC, mean over 6 held-out units: Swin-B 0.743, ViT-B 0.733, EfficientNetV2-S 0.730, ResNet-50 0.719,
+    handcrafted baseline 0.680, `source_pixels` 0.588, `source_file` 0.533. Hardest held-out units: DDI
+    (0.61-0.66) and Fitzpatrick17k (0.64-0.71). Friedman (6 blocks) p 0.21; no model beats the baseline after
+    Holm (p_holm >= 0.25).
+  - Cluster-bootstrap AUROC difference vs baseline: deep models better on PAD-UFES-20 (+0.12 to +0.18) and
+    BCN20000 (+0.02 to +0.10); no difference on DDI or ISIC 2020; Fitzpatrick17k only Swin-B (+0.077, CI
+    0.036-0.120); HAM10000 all but Swin-B.
+  - Calibration does not transfer: calibrated ECE on PAD-UFES-20 0.33-0.55 and DDI calibration slope 0.10-0.29
+    despite inner-fold temperature scaling.
+  - Selection check: no weight-decay pick at the top of the grid; 8 % (LOSO) / 12 % (grouped CV) of inner fits at
+    the 200-epoch cap; temperature median 0.99.
+  - E1: cohort prior pooled AUROC 0.869 (cohort + site 0.877). `source_pixels`: pooled 0.852, mean within-cohort
+    0.646 (ISIC 2020 0.772, HAM10000 0.724); LOSO ISIC 2020 0.773, above every deep model (0.738-0.761).
+    `source_file`: pooled 0.882, within 0.598. Cohort identity (4 cohorts, chance 0.25): deep 0.95-0.99,
+    handcrafted 0.87, `source_pixels` 0.77, `source_file` 1.00.
 - D-021 results (2026-12-14, LOSO, 5 models x 6 held-out cohorts, 3 seeds; `results/summary/h2_test.csv`):
   - Primary: train-val AUROC gap vs external drop, within-cohort Spearman 0.10, permutation p 0.66: **H2 not
     supported** for frozen-feature probes (gap vs held-out AUROC: rho 0.18, p 0.40). Other external_drop
@@ -96,3 +114,17 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
   - Observed instead: deep models raise in-domain AUROC but their external drop grows with it (ResNet-50 drop
     0.19 on BCN20000 vs 0.11 for the handcrafted baseline); per-epoch held-out curves fall while inner-val curves
     rise on BCN20000, DDI and ISIC 2020 (cards, seed 0).
+- D-022 results (2026-12-14, LOSO seed 0; `results/summary/scaling_curves.csv`, `scaling_slopes.csv`,
+  `results/figures/scaling_curves.png`):
+  - Going from 10 % to 100 % of training groups (about 5k to 50k images), mean held-out AUROC rises 0.04-0.07
+    (Swin-B 0.699 -> 0.745, ViT-B 0.674 -> 0.733, handcrafted 0.613 -> 0.679), while in-domain AUROC rises more
+    (ViT-B 0.779 -> 0.881). The external drop therefore widens with data for every model (ViT-B 0.104 -> 0.148,
+    ResNet-50 0.080 -> 0.125, handcrafted 0.031 -> 0.073).
+  - Per doubling: in-domain +0.028, held-out +0.016 (mean over 30 model x held-out curves); in-domain is steeper
+    in 23/30 curves and in 5/6 held-out units (exception ISIC 2020; Wilcoxon over held-out units p 0.0625, the
+    30 curves are not independent). Read: more same-source data buys in-domain accuracy faster than transfer,
+    consistent with part of the gain being source-specific.
+  - No curve has plateaued at 100 % for deep models; the handcrafted baseline flattens in-domain after 50 %.
+  - Single seed: individual held-out curves are noisy (e.g. ResNet-50 on ISIC 2020 peaks at 50 %); only the
+    averaged slopes are interpreted.
+

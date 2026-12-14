@@ -139,15 +139,21 @@ def run_outer(X: np.ndarray, y: np.ndarray, inner: np.ndarray, base: ProbeConfig
     }
 
 
-def subsample_groups(groups: np.ndarray, y: np.ndarray, frac: float, seed: int) -> np.ndarray:
-    """Boolean mask keeping ~frac of groups, stratified by each group's majority label (scaling curves)."""
+def subsample_groups(groups: np.ndarray, y: np.ndarray, frac: float, seed: int,
+                     strata: np.ndarray | None = None) -> np.ndarray:
+    """Boolean mask keeping ~frac of groups for scaling curves (D-022).
+
+    Stratified by each group's majority label and, if given, its stratum (cohort), so the label and cohort
+    mix of the training pool does not drift with frac. Nested: for a fixed seed the groups kept at a
+    smaller frac are a subset of those kept at a larger one (one random order, take the first k).
+    """
     if frac >= 1.0:
         return np.ones(len(groups), dtype=bool)
-    df = pd.DataFrame({"g": groups, "y": y})
-    glab = df.groupby("g")["y"].agg(lambda s: int(s.mean() >= 0.5))
-    rng = np.random.default_rng(seed)
-    keep = set()
-    for _, gs in glab.groupby(glab):
-        ids = gs.index.to_numpy()
-        keep.update(rng.choice(ids, size=max(1, int(round(frac * len(ids)))), replace=False))
+    df = pd.DataFrame({"g": groups, "y": y, "s": strata if strata is not None else 0})
+    gtab = df.groupby("g").agg(y=("y", lambda s: int(s.mean() >= 0.5)), s=("s", "first"))
+    order = np.random.default_rng(seed).permutation(len(gtab))
+    gtab = gtab.iloc[order].assign(rank=gtab.iloc[order].groupby(["s", "y"]).cumcount())
+    size = gtab.groupby(["s", "y"])["rank"].transform("size")
+    k = np.maximum(1, np.round(frac * size)).astype(int)
+    keep = gtab.index[gtab["rank"].to_numpy() < k.to_numpy()]
     return df["g"].isin(keep).to_numpy()

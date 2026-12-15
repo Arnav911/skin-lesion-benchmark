@@ -149,3 +149,31 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
   - Power: the 95 % CI of the pooled AUROC gap is about +/- 0.09, so gaps below ~0.1 cannot be confirmed with
     341 V-VI images (138 malignant). Report as "consistent direction, underpowered", not as "no gap".
 
+- D-024/D-025 results (2026-12-16, seed-0 heads, 1,941 images x 4 models, 2,000 (setting, image) rows each;
+  `results/summary/xai_faithfulness.csv`, `xai_h4.csv`, `results/figures/xai_h4.png`):
+  - Run integrity: every explained image reproduces its reported logit (max |diff| 1.5e-4, Swin-B); no NaNs or
+    duplicate rows. ~3 h 55 min on the M4 Pro (ResNet/EffNet 1.0, ViT 3.0, Swin 3.5 s/image).
+  - Only Grad-CAM is clearly faithful for every model: insertion-minus-deletion above the random map by 0.06-0.14
+    (cohort means), above the centred disc by 0.04-0.13, beating random on 66-72 % of images. Grad-CAM++ is
+    weaker (0.00-0.06; about random for ViT-B), black-baseline IG is at or below random (-0.03 to +0.01),
+    attention rollout is at the level of the centred disc (0.02-0.03). IG with the blur baseline scores 0.34-0.62
+    because it is integrated along the scoring path (D-024); not evidence of faithfulness.
+  - **H4 not supported (primary).** Grad-CAM, held-out vs in-domain (4 matched cohorts): faithfulness loses
+    8-20 % of its above-chance skill, accuracy 10-25 %; D = loss_F - loss_A -0.09 to +0.06, every CI includes 0,
+    Holm p 1.0 for all models. Where a faithful explanation exists, it degrades about as much as accuracy, not more.
+  - Cohort-level heterogeneity cancels in the pool: on PAD-UFES-20 faithfulness falls more than accuracy (Swin-B
+    D +0.61, CI 0.40-0.83; EffNet +0.38, 0.09-0.64); on ISIC 2020 it rises when held out (ResNet D -2.09,
+    ViT -1.11, CIs exclude 0; in-domain ISIC Grad-CAM is only 0.02-0.07 above random, so ratios are unstable).
+  - Secondary methods: ViT rollout loses all its (small) skill when held out (0.030 -> -0.004, D +0.88, CI
+    0.54-1.25); Grad-CAM++ "losses" for ResNet/EffNet (D +2.3, +0.9) are ratio artefacts of in-domain values
+    of 0.02-0.05. Neither supports H4 for a method that is faithful in the first place.
+  - Skin type (secondary): Grad-CAM V-VI vs I-II loses 5-36 % of faithfulness vs 14-55 % of accuracy; D -0.38 to
+    +0.04, all CIs include 0 and are wide (+/- 1 or more): underpowered (~130 V-VI images), no evidence either way.
+    III-IV vs I-II: accuracy is higher in III-IV, faithfulness not different.
+  - Pre-specified `excess_norm` is unusable for EfficientNetV2-S: on held-out ISIC 2020 and PAD-UFES-20 the blurred
+    reference barely changes its prediction (mean p_full - p_ref -0.01), so the ratio divides by ~0. For the other
+    models it agrees with the primary except Swin-B, where normalised Grad-CAM faithfulness *rises* held out
+    (D -0.60, CI -1.66 to -0.21) because its held-out predictions are less confident. Report as a limitation of
+    blur-reference scoring for low-confidence models, not as a result.
+  - Paper message: XAI quality does not add a warning signal beyond accuracy under shift; the larger problem is
+    that most standard maps are not better than a random or centred-disc map at all.

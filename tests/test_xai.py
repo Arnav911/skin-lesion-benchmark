@@ -111,3 +111,28 @@ def test_fit_final_reproduces_run_outer():
     r = run_outer(X, y, inner, base, [1e-3, 1e-1])
     head, _ = fit_final(X, y, inner, base, r["weight_decay"], r["epochs"])
     assert np.array_equal(head.logits(X[inner == -1]), r["test_logit"])
+
+
+def test_per_image_faithfulness_excess_over_random():
+    import pandas as pd
+    from skinbench.stats.xai import per_image_faithfulness
+    rows = []
+    for img, (ins, dele) in {"a": (0.9, 0.1), "b": (0.5, 0.4)}.items():
+        for meth, shift in [("grad_cam", 0.0), ("random", 0.3), ("centre_disc", 0.2)]:
+            rows.append(dict(setting="external", unit="u", image_id=img, y=1, fst_group="I-II", logit_saved=1.0,
+                             p_full=0.9, p_ref=0.2, method=meth, insertion_auc=ins - shift, deletion_auc=dele))
+    d = per_image_faithfulness(pd.DataFrame(rows)).set_index("image_id")
+    assert np.isclose(d.loc["a", "F_grad_cam"], 0.8) and np.isclose(d.loc["a", "ex_grad_cam"], 0.3)
+    assert np.isclose(d.loc["b", "ex_centre_disc"], 0.1) and (d["ex_random"] == 0).all()
+    assert np.isclose(d.loc["a", "range"], 0.7)
+
+
+def test_relative_loss_and_weighted_mean():
+    from skinbench.stats.xai import draw_counts, relative_loss, weighted_mean
+    assert np.isclose(relative_loss(0.9, 0.7, 0.5), 0.5)          # 0.4 above chance -> 0.2
+    assert np.isclose(relative_loss(0.2, 0.05), 0.75)
+    assert np.isnan(relative_loss(-0.1, 0.05)) and np.isnan(relative_loss(0.5, 0.6, 0.5))
+    W = np.vstack([np.ones(4, int), draw_counts(np.array([0, 0, 3, 3]), 4)])
+    x = np.array([1.0, 2.0, np.nan, 4.0])
+    out = weighted_mean(W, x, np.array([True, True, True, True]))
+    assert np.allclose(out, [7 / 3, 2.5])

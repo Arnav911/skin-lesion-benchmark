@@ -32,3 +32,12 @@ threshold:
   rule: max_sensitivity_at_specificity
   min_specificity: 0.80
 scaling_fractions: [0.1, 0.25, 0.5, 0.75, 1.0]
+xai:                        # E6 (D-024); scripts/run_xai.py
+  seed: 0                   # models: LOSO / grouped-CV seed-0 heads, rebuilt by scripts/refit_heads.py
+  n_per_unit: 200           # images per held-out cohort (external) and per training cohort (in-domain), half malignant
+  methods: [grad_cam, grad_cam_pp, integrated_gradients, integrated_gradients_blur, attention_rollout]
+  # integrated_gradients: black baseline (primary); _blur: baseline = scoring reference (sensitivity); rollout: ViT only
+  references: [random, centre_disc]
+  ig_steps: 32
+  deletion_steps: 16
+  blur_sigma: 10.0          # reference image for deletion / insertion

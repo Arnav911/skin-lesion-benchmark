@@ -97,6 +97,18 @@ class LinearHead:
         return pd.DataFrame(rows), best_epoch
 
 
+def fit_final(X: np.ndarray, y: np.ndarray, inner: np.ndarray, base: ProbeConfig, weight_decay: float,
+              n_epochs: int, monitor_test: bool = False) -> tuple[LinearHead, pd.DataFrame]:
+    """Step 3 of run_outer: refit on every outer-training row (inner >= 0) for a fixed number of epochs.
+    Deterministic given (X, y, inner, base.seed), so scripts/refit_heads.py can rebuild the exact head that
+    produced a saved prediction file (E6 needs its weights). The test monitor is logged only."""
+    train, test = inner >= 0, inner == -1
+    head = LinearHead(X.shape[1], ProbeConfig(**{**base.__dict__, "weight_decay": weight_decay}))
+    mon = {"test": (X[test], y[test])} if monitor_test and test.any() else None
+    hist, _ = head.fit(X[train], y[train], monitor=mon, fixed_epochs=n_epochs)
+    return head, hist
+
+
 def run_outer(X: np.ndarray, y: np.ndarray, inner: np.ndarray, base: ProbeConfig,
               wd_grid: list[float], min_specificity: float = 0.80) -> dict:
     """Nested fit for one outer unit. inner: >=0 inner fold, -1 outer test, -2 excluded."""
@@ -125,10 +137,7 @@ def run_outer(X: np.ndarray, y: np.ndarray, inner: np.ndarray, base: ProbeConfig
     T = fit_temperature(oof, y[train])
     thr = lock_threshold(y[train], sigmoid(oof / T), min_specificity)
 
-    cfg = ProbeConfig(**{**base.__dict__, "weight_decay": wd_star})
-    head = LinearHead(X.shape[1], cfg)
-    hist, _ = head.fit(X[train], y[train], monitor={"test": (X[test], y[test])} if test.any() else None,
-                       fixed_epochs=n_epochs)
+    head, hist = fit_final(X, y, inner, base, wd_star, n_epochs, monitor_test=True)
     curves.append(hist.assign(phase="final", weight_decay=wd_star))
     z_test = head.logits(X[test]) if test.any() else np.array([])
     return {

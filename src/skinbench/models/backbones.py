@@ -72,3 +72,37 @@ def load_features(features_dir: Path, key: str, image_ids: pd.Series) -> np.ndar
     if missing.any():
         raise KeyError(f"{key}: {int(missing.sum())} images have no features; rerun extract_features.py")
     return X[pos.loc[image_ids].to_numpy()]
+
+
+class PatchLinear(torch.nn.Module):
+    """Exact replacement for a patch-embedding Conv2d with kernel == stride and no padding: unfold + matmul.
+
+    Same weights, same output up to float rounding. Exists because on Apple MPS the input-gradient of a
+    stride-16 convolution runs at ~3 img/s (ViT-B), which makes gradient-based XAI infeasible; unfold + matmul
+    runs at > 5,000 img/s. Forward-only feature extraction is unaffected either way (D-024).
+    """
+
+    def __init__(self, conv: torch.nn.Conv2d) -> None:
+        super().__init__()
+        k, s = conv.kernel_size, conv.stride
+        if k != s or conv.padding not in ((0, 0), 0) or conv.groups != 1 or conv.dilation != (1, 1):
+            raise ValueError("PatchLinear needs kernel == stride, no padding, groups 1, dilation 1")
+        self.conv = conv  # keeps the original parameters (state_dict keys gain a `.conv` level)
+        self.k = k
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        b, _, h, w = x.shape
+        kh, kw = self.k
+        u = torch.nn.functional.unfold(x, self.k, stride=self.k)  # B, C*kh*kw, L
+        y = self.conv.weight.reshape(self.conv.out_channels, -1) @ u
+        if self.conv.bias is not None:
+            y = y + self.conv.bias[:, None]
+        return y.reshape(b, self.conv.out_channels, h // kh, w // kw)
+
+
+def exact_patch_embed(model: torch.nn.Module) -> torch.nn.Module:
+    """Swap `patch_embed.proj` (ViT, Swin) for PatchLinear in place; models without one are returned as is."""
+    pe = getattr(model, "patch_embed", None)
+    if pe is not None and isinstance(getattr(pe, "proj", None), torch.nn.Conv2d):
+        pe.proj = PatchLinear(pe.proj)
+    return model

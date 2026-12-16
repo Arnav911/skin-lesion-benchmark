@@ -213,3 +213,19 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
   test images (11 malignant) lowers in-domain AUROC by 0.017-0.023, but the same drop on LOSO ISIC predictions (no
   leakage possible) lowers it by 0.009-0.024: the fall is case mix (flagged images are typical, easy benign nevi).
   At most ~0.008 AUROC (ViT-B) could be leakage; for the other models <= 0.004. Grouping by patient stands.
+- D-028 results (2026-12-16): all 20 runs (2 policies x 2 designs x 5 models, seed 0) finished without error;
+  `scripts/ak_compare.py` unchanged since 4e87552. **Pre-specified verdict: not robust** - 8 of 80 cells fail, all
+  of them the AK-as-benign policy scored on all images: mean LOSO AUROC -0.023 to -0.035 and in-domain AUROC -0.024
+  to -0.031 for the four deep models (tolerance 0.02). Everything else passes: AK-as-malignant on both eval sets
+  (|delta| <= 0.019), AK-as-benign on non-AK images (|delta| <= 0.015), the external drop in all 40 cells
+  (|delta| <= 0.019), the handcrafted baseline in all cells, and the model-minus-baseline sign in all 16 comparisons
+  (deep models stay 0.02-0.06 AUROC above the baseline).
+  - Where the fall comes from (deep-model mean, per cohort, benign/all vs primary): PAD-UFES-20 -0.087 held out /
+    -0.071 in-domain (730 AK added as negatives), BCN20000 -0.042 / -0.030, DDI -0.047 held out (4 AK; the fall
+    stays on non-AK images, so it is the changed training labels, not the added images). Scored on non-AK images
+    PAD-UFES-20 and BCN20000 fall at most 0.032. AK are clinically close to BCC/SCC, so as benign they are hard
+    negatives that pull down AUROC; as malignant they barely move it.
+  - Reading: absolute AUROC depends on the AK label policy by up to ~0.035 (mostly on the cohorts that contain AK),
+    so reported AUROCs are conditional on excluding AK. The study's conclusions - size of the external drop, deep
+    models above the handcrafted baseline - do not change under either policy. Report as a limitation with
+    `results/summary/ak_sensitivity*.csv` in the supplement.

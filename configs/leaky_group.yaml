@@ -1,0 +1,45 @@
+# D-029: E1 leaky-split comparison. Identical to default.yaml except paths and split_unit.
+split_unit: group
+# Frozen protocol settings. Change only with a dated note in docs/protocol.md.
+paths:
+  raw: data/raw
+  processed: data/processed
+  splits: data/splits_leaky_group
+  results: results/leaky_group
+seeds: [0, 1, 2]
+task:
+  primary: malignant_vs_benign
+  secondary: melanoma_vs_rest
+cohorts: [ham10000, bcn20000, isic2020, pad_ufes_20, ddi, fitzpatrick17k]
+test_only_cohorts: [ddi, fitzpatrick17k]   # D-009: no patient IDs -> never trained on
+image_size: 224
+cv:
+  outer: grouped_5fold      # or loso
+  inner: grouped_3fold
+  group_key: patient_id     # falls back to lesion_id where missing
+models:
+  - resnet50
+  - efficientnetv2_rw_s
+  - vit_base_patch16_224
+  - swin_base_patch4_window7_224
+  - logreg_frozen_features  # matched baseline
+negative_controls:          # E1 level 4 (D-018); run with --model controls
+  - source_pixels
+  - source_file
+training:
+  mode: linear_probe        # full sweep; fine_tune for a subset
+  epochs: 30
+  early_stopping: inner_val_only
+threshold:
+  rule: max_sensitivity_at_specificity
+  min_specificity: 0.80
+scaling_fractions: [0.1, 0.25, 0.5, 0.75, 1.0]
+xai:                        # E6 (D-024); scripts/run_xai.py
+  seed: 0                   # models: LOSO / grouped-CV seed-0 heads, rebuilt by scripts/refit_heads.py
+  n_per_unit: 200           # images per held-out cohort (external) and per training cohort (in-domain), half malignant
+  methods: [grad_cam, grad_cam_pp, integrated_gradients, integrated_gradients_blur, attention_rollout]
+  # integrated_gradients: black baseline (primary); _blur: baseline = scoring reference (sensitivity); rollout: ViT only
+  references: [random, centre_disc]
+  ig_steps: 32
+  deletion_steps: 16
+  blur_sigma: 10.0          # reference image for deletion / insertion

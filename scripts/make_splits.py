@@ -6,6 +6,11 @@
 Uses data/audit/split_groups.csv if present (duplicate-merged groups); otherwise patient/lesion groups
 with a warning, since the leakage audit has not been applied.
 
+`split_unit` in the config (D-029, E1 leaky-split comparison only; default `audited`):
+  audited   duplicate-merged patient/lesion groups (the protocol)
+  group     patient/lesion groups without duplicate merging
+  image     every image its own group (random image-level split)
+
 Usage: python scripts/make_splits.py [--config configs/default.yaml]
 """
 from __future__ import annotations
@@ -35,8 +40,16 @@ def main() -> None:
     cfg = load_yaml(args.config)
 
     manifest = pd.read_csv(resolve(cfg["paths"]["processed"]) / "manifest.csv")
+    unit = cfg.get("split_unit", "audited")
+    if unit not in ("audited", "group", "image"):
+        raise SystemExit(f"unknown split_unit {unit!r}")
     sg_path = resolve(cfg["paths"].get("audit", "data/audit")) / "split_groups.csv"
-    if sg_path.exists():
+    if unit == "image":
+        manifest["split_group"] = manifest["image_id"]
+        logging.warning("split_unit=image: leaky image-level split (D-029 comparison only)")
+    elif unit == "group":
+        logging.warning("split_unit=group: patient/lesion groups without duplicate merging (D-029 comparison only)")
+    elif sg_path.exists():
         manifest = manifest.merge(pd.read_csv(sg_path)[["image_id", "split_group"]], on="image_id", how="left")
         if manifest["split_group"].isna().any():
             raise SystemExit("split_groups.csv is stale; rerun scripts/audit_duplicates.py")

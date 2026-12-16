@@ -20,3 +20,7 @@ data/splits/*
 !data/splits/.gitkeep
 run_cv_all.log
 *.log
+# D-002 AK sensitivity data (derived from DDI etc.; never commit)
+data/processed_*/
+data/audit_*/
+data/splits_*/

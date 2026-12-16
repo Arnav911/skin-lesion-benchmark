@@ -37,15 +37,19 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     cache = out / "image_hashes.csv"
-    if cache.exists() and set(manifest["image_id"]) <= set(pd.read_csv(cache)["image_id"]):
-        h = pd.read_csv(cache).set_index("image_id").loc[manifest["image_id"]].reset_index()
-        h["phash"] = h["phash"].map(lambda s: int(s, 16)).astype("uint64")
-        logging.info("reusing %s", cache)
+    old = pd.read_csv(cache, dtype={"phash": str}) if cache.exists() else pd.DataFrame(columns=["image_id", "md5", "phash"])
+    todo = manifest[~manifest["image_id"].isin(old["image_id"])]
+    if len(todo):   # hash only images not in the cache (e.g. AK images added for D-002 sensitivity runs)
+        logging.info("hashing %d images ...", len(todo))
+        new = hash_images(todo["path"].tolist(), ph["hash_size"], ph["workers"])
+        new.insert(0, "image_id", todo["image_id"].to_numpy())
+        new["phash"] = new["phash"].map(lambda v: f"{int(v):016x}")
+        old = pd.concat([old, new], ignore_index=True)
+        old.to_csv(cache, index=False)
     else:
-        logging.info("hashing %d images ...", len(manifest))
-        h = hash_images(manifest["path"].tolist(), ph["hash_size"], ph["workers"])
-        h.insert(0, "image_id", manifest["image_id"].to_numpy())
-        h.assign(phash=h["phash"].map(lambda v: f"{int(v):016x}")).to_csv(cache, index=False)
+        logging.info("reusing %s", cache)
+    h = old.set_index("image_id").loc[manifest["image_id"]].reset_index()
+    h["phash"] = h["phash"].map(lambda s: int(s, 16)).astype("uint64")
 
     pairs = duplicate_pairs(manifest, h, ph["near_max_distance"])
     pairs.to_csv(out / "duplicate_pairs.csv", index=False)

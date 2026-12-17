@@ -27,7 +27,7 @@ whether its plan was fixed before its results were seen. Every decision carries 
 | Within-ISIC duplicates | D-027 | Review rule fixed before review; impact check designed during review | 4e87552 |
 | AK label sensitivity | D-028 | **Yes.** Rule and script committed and pushed before any AK result existed | 4e87552 |
 | Leaky vs cleaned splits (E1, H1 part 1) | D-029 | **Yes.** Rule and script committed and pushed before any run | f432752 |
-| Fine-tuning sensitivity | D-030 | **Yes.** Plan, code and checks committed and pushed before any full run | (this commit) |
+| Fine-tuning sensitivity | D-030 | **Yes.** Nested plan, code and checks committed and pushed before the nested runs; an earlier one-split version (5b18bc5) was stopped after 2 of 10 units and superseded (its two logged AUROCs are disclosed in D-030) | (amendment commit) |
 
 ## 1. Title, authors
 Reproducible Benchmarking of Skin Lesion Classifiers: leakage audit, learning dynamics, external validation,
@@ -98,7 +98,7 @@ Underpowered contrasts are reported as such, not as evidence of no effect.
 ## 8. Prospective component
 Analyses whose plans are fixed here or earlier, before their results:
 - D-029 leaky vs cleaned splits (plan committed in f432752 before the runs).
-- D-030 fine-tuning of ResNet-50 and ViT-B (plan committed before the runs).
+- D-030 fine-tuning of ResNet-50 and ViT-B, full nested design (plan committed before the runs; supersedes a stopped one-split version).
 - D-028 AK label sensitivity (plan committed in 4e87552 before the runs finished). Outcome under the pre-specified
   rule: not robust for AK-as-benign scored on all images (AUROC -0.023 to -0.035); robust otherwise; conclusions unchanged.
 - Any further confirmatory analysis will be added to `docs/decisions.md` and committed before it is run.

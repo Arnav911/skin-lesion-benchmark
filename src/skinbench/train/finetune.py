@@ -1,7 +1,12 @@
-"""End-to-end fine-tuning for the D-030 sensitivity analysis (frozen-probe conclusions under fine-tuning).
+"""End-to-end fine-tuning for the D-030 sensitivity analysis, nested like the linear probes (train/probe.py).
 
-One grouped inner split per outer unit: inner fold 0 = validation (early stopping, temperature, locked
-threshold), the other inner folds = training. Test rows (-1) are never seen until the final prediction.
+Per outer unit:
+  1. inner CV: for each inner fold j, train on the other inner folds and early-stop on fold j (validation BCE);
+     fold j's logits from its best epoch are its out-of-fold (OOF) logits
+  2. temperature and the locked threshold are fitted on the OOF logits of all inner folds
+  3. final model: retrain on every outer-training row (inner >= 0) for the median best inner epoch, same
+     learning-rate schedule (cosine over max_epochs, stopped there), then predict the outer test rows (-1)
+Test rows are never seen before step 3's single prediction. No hyperparameter search (fixed in the config).
 """
 from __future__ import annotations
 
@@ -24,15 +29,18 @@ from skinbench.evaluate.metrics import fast_auroc
 class FTConfig:
     timm_name: str
     image_size: int = 224
-    batch_size: int = 64
+    batch_size: int = 64          # effective batch; micro_batch x accumulation steps when micro_batch is smaller
+    micro_batch: int | None = None  # e.g. 16 on a 4 GB GPU; BiT ResNets (GroupNorm) and ViT (LayerNorm) have no
+                                   # batch-dependent layers, so accumulation gives the same update
     lr: float = 1e-4
     weight_decay: float = 0.05
     max_epochs: int = 15
     patience: int = 3
     warmup_epochs: float = 1.0
     workers: int = 8
+    amp: bool = False             # fp16 autocast on CUDA only
     seed: int = 0
-    limit: int | None = None  # smoke test: cap images per partition
+    limit: int | None = None      # smoke test: cap images per partition
 
 
 def cached_path(cache_dir: Path, image_id: str) -> Path:
@@ -85,60 +93,89 @@ def lr_at(step: int, total: int, warmup: int) -> float:
     return 0.5 * (1 + math.cos(math.pi * (step - warmup) / max(1, total - warmup)))
 
 
+def _autocast(device: torch.device, on: bool):
+    return torch.autocast("cuda", dtype=torch.float16, enabled=on and device.type == "cuda")
+
+
 @torch.no_grad()
-def predict(model: torch.nn.Module, dl: DataLoader, device: torch.device) -> np.ndarray:
+def predict(model: torch.nn.Module, dl: DataLoader, device: torch.device, amp: bool = False) -> np.ndarray:
     model.eval()
-    out = [model(x.to(device)).float().squeeze(1).cpu().numpy() for x, _ in dl]
+    out = []
+    for x, _ in dl:
+        with _autocast(device, amp):
+            out.append(model(x.to(device)).float().squeeze(1).cpu().numpy())
     return np.concatenate(out) if out else np.array([])
 
 
-def fit(paths: np.ndarray, y: np.ndarray, inner: np.ndarray, cfg: FTConfig, device: torch.device,
-        log=print) -> dict:
-    """Train on inner >= 1, early-stop on inner == 0 (val loss), predict val and test (inner == -1)."""
+def train_model(paths: np.ndarray, y: np.ndarray, tr: np.ndarray, va: np.ndarray | None, cfg: FTConfig,
+                device: torch.device, fixed_epochs: int | None = None, log=print) -> dict:
+    """Train from the pretrained checkpoint on rows tr. With va: early stopping on validation BCE (patience),
+    best epoch kept. Without va: exactly fixed_epochs epochs. The lr schedule always spans max_epochs."""
     torch.manual_seed(cfg.seed)
-    rng = np.random.default_rng(cfg.seed)
-    tr, va, te = np.flatnonzero(inner >= 1), np.flatnonzero(inner == 0), np.flatnonzero(inner == -1)
-    if cfg.limit:
-        tr, va, te = (np.sort(rng.choice(ix, min(cfg.limit, len(ix)), replace=False)) for ix in (tr, va, te))
     model = timm.create_model(cfg.timm_name, pretrained=True, num_classes=1).to(device)
     t_train, t_eval = transforms(model, cfg.image_size)
+    micro = cfg.micro_batch or cfg.batch_size
+    if cfg.batch_size % micro:
+        raise ValueError("batch_size must be a multiple of micro_batch")
+    accum = cfg.batch_size // micro
     g = torch.Generator().manual_seed(cfg.seed)
     dl_tr = DataLoader(Images(list(paths[tr]), y[tr], t_train), batch_size=cfg.batch_size, shuffle=True,
                        drop_last=True, num_workers=cfg.workers, generator=g, persistent_workers=cfg.workers > 0)
-    mk = lambda ix: DataLoader(Images(list(paths[ix]), y[ix], t_eval), batch_size=cfg.batch_size * 2,
-                               num_workers=cfg.workers)
-    dl_va, dl_te = mk(va), mk(te)
+    dl_va = (DataLoader(Images(list(paths[va]), y[va], t_eval), batch_size=micro * 2, num_workers=cfg.workers)
+             if va is not None else None)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+    scaler = torch.amp.GradScaler("cuda", enabled=cfg.amp and device.type == "cuda")
     total, warm = cfg.max_epochs * len(dl_tr), int(cfg.warmup_epochs * len(dl_tr))
     lossf = torch.nn.BCEWithLogitsLoss()
+    n_epochs = fixed_epochs if va is None else cfg.max_epochs
     best, best_state, best_epoch, wait, step, hist = float("inf"), None, 0, 0, 0, []
-    for epoch in range(1, cfg.max_epochs + 1):
+    for epoch in range(1, n_epochs + 1):
         model.train()
         run = []
         for x, t in dl_tr:
             for pg in opt.param_groups:
                 pg["lr"] = cfg.lr * lr_at(step, total, warm)
-            loss = lossf(model(x.to(device)).squeeze(1), t.to(device))
             opt.zero_grad(set_to_none=True)
-            loss.backward()
-            opt.step()
-            run.append(loss.item())
+            tot = 0.0
+            for xs, ts in zip(x.split(micro), t.split(micro)):
+                with _autocast(device, cfg.amp):
+                    loss = lossf(model(xs.to(device)).squeeze(1).float(), ts.to(device)) / accum
+                scaler.scale(loss).backward()
+                tot += loss.item()
+            scaler.step(opt)
+            scaler.update()
+            run.append(tot)
             step += 1
-        z = predict(model, dl_va, device)
-        yv = y[va]
-        vloss = float(lossf(torch.from_numpy(z), torch.from_numpy(yv.astype(np.float32))))
-        hist.append({"epoch": epoch, "train_loss": float(np.mean(run)), "val_loss": vloss,
-                     "val_auroc": fast_auroc(yv, z)})
-        log(f"epoch {epoch}: train loss {hist[-1]['train_loss']:.4f}  val loss {vloss:.4f}  "
-            f"val AUROC {hist[-1]['val_auroc']:.3f}")
-        if vloss < best:
-            best, best_epoch, wait = vloss, epoch, 0
-            best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
-        else:
-            wait += 1
-            if wait >= cfg.patience:
-                break
-    model.load_state_dict(best_state)
-    return {"val_index": va, "val_logit": predict(model, dl_va, device), "test_index": te,
-            "test_logit": predict(model, dl_te, device), "best_epoch": best_epoch,
-            "curves": pd.DataFrame(hist), "state": best_state}
+        row = {"epoch": epoch, "train_loss": float(np.mean(run))}
+        if dl_va is not None:
+            z = predict(model, dl_va, device, cfg.amp)
+            vloss = float(lossf(torch.from_numpy(z), torch.from_numpy(y[va].astype(np.float32))))
+            row.update(val_loss=vloss, val_auroc=fast_auroc(y[va], z))
+            if vloss < best:
+                best, best_epoch, wait = vloss, epoch, 0
+                best_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+            else:
+                wait += 1
+        hist.append(row)
+        log(" ".join(f"{k} {v:.4f}" if isinstance(v, float) else f"{k} {v}" for k, v in row.items()))
+        if dl_va is not None and wait >= cfg.patience:
+            break
+    if dl_va is not None:
+        model.load_state_dict(best_state)
+    else:
+        best_epoch = n_epochs
+    return {"model": model, "eval_transform": t_eval, "best_epoch": best_epoch, "curves": pd.DataFrame(hist),
+            "val_logit": predict(model, dl_va, device, cfg.amp) if dl_va is not None else None}
+
+
+def predict_rows(model: torch.nn.Module, t_eval, paths: np.ndarray, y: np.ndarray, ix: np.ndarray,
+                 cfg: FTConfig, device: torch.device) -> np.ndarray:
+    micro = cfg.micro_batch or cfg.batch_size
+    dl = DataLoader(Images(list(paths[ix]), y[ix], t_eval), batch_size=micro * 2, num_workers=cfg.workers)
+    return predict(model, dl, device, cfg.amp)
+
+
+def subset(ix: np.ndarray, cfg: FTConfig, rng: np.random.Generator) -> np.ndarray:
+    if not cfg.limit or len(ix) <= cfg.limit:
+        return ix
+    return np.sort(rng.choice(ix, cfg.limit, replace=False))

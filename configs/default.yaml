@@ -41,13 +41,13 @@ xai:                        # E6 (D-024); scripts/run_xai.py
   ig_steps: 32
   deletion_steps: 16
   blur_sigma: 10.0          # reference image for deletion / insertion
-# D-030: end-to-end fine-tuning sensitivity analysis (LOSO, seed 0; scripts/finetune.py). Not used by the probes.
+# D-030: end-to-end fine-tuning sensitivity analysis (nested LOSO, seed 0; scripts/finetune.py). Not used by the probes.
 finetune:
   models: [resnet50, vit_base_patch16_224]
   batch_size: 64
   lr: 1.0e-4             # AdamW, all parameters; 1 warm-up epoch then cosine to 0 over max_epochs
   weight_decay: 0.05
   max_epochs: 15
-  patience: 3            # early stopping on validation (inner fold 0) BCE
+  patience: 3            # early stopping on each inner validation fold (BCE); final refit = median best epoch
   warmup_epochs: 1.0
   workers: 8

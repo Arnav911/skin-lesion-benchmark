@@ -2,11 +2,11 @@
 
   python scripts/finetune_compare.py
 
-Compares results/finetune/<m>/seed0 (fine-tuned, LOSO) with the seed-0 linear probe of the same backbone and
-with the seed-0 handcrafted baseline (results/loso/...). All on the same held-out images.
+Compares results/finetune_nested/<m>/seed0 (fine-tuned, nested LOSO) with the seed-0 linear probe of the same
+backbone and with the seed-0 handcrafted baseline (results/loso/...). All on the same held-out images.
 
-In-domain AUROC for a held-out unit = mean over its training cohorts of AUROC on inner fold 0 (the fine-tuned
-model's validation set; for the probes the inner out-of-fold logits of the same rows), so both use the same rows.
+In-domain AUROC for a held-out unit = mean over its training cohorts of AUROC on the inner out-of-fold logits
+(all 3 inner folds; D-021 definition), for fine-tuned models and probes alike.
 external_drop = in-domain - held-out AUROC, averaged over the 6 held-out cohorts.
 
 Pre-specified checks (D-030, fixed before any full fine-tuning run). For each fine-tuned model:
@@ -46,7 +46,7 @@ def unit_of(cohort: str) -> str:
 
 
 def in_domain(splits: pd.DataFrame, val: pd.DataFrame) -> dict[str, float]:
-    """unit -> mean over training cohorts of AUROC on inner-fold-0 rows."""
+    """unit -> mean over training cohorts of AUROC on inner out-of-fold rows."""
     out = {}
     for u, g in val.groupby("outer"):
         out[u] = float(np.mean([fast_auroc(h["y"], h["logit"]) for _, h in g.groupby("cohort")]))
@@ -54,12 +54,12 @@ def in_domain(splits: pd.DataFrame, val: pd.DataFrame) -> dict[str, float]:
 
 
 def probe_val(model: str, splits: pd.DataFrame) -> pd.DataFrame:
-    """Probe inner OOF logits restricted to inner fold 0, in the fine-tune val format (outer = unit)."""
+    """Probe inner OOF logits (all inner folds), in the fine-tune oof format (outer = unit)."""
     oof = pd.read_csv(RES / "loso" / model / "seed0" / "oof.csv")
     rows = []
     for c in sorted(splits["cohort"].unique()):
         g = oof[oof["outer"].astype(str) == c]
-        f0 = set(splits.loc[splits[f"inner_{c}"] == 0, "image_id"])
+        f0 = set(splits.loc[splits[f"inner_{c}"] >= 0, "image_id"])
         g = g[g["image_id"].isin(f0)].merge(splits[["image_id", "cohort"]], on="image_id")
         rows.append(g.assign(outer=unit_of(c)))
     v = pd.concat(rows).drop_duplicates(["outer", "image_id"])
@@ -74,11 +74,11 @@ def main() -> None:
     splits = pd.read_csv(ROOT / "data" / "splits" / "loso_seed0.csv")
     runs = {}
     for m in MODELS:
-        f = RES / "finetune" / m / "seed0"
+        f = RES / "finetune_nested" / m / "seed0"
         if not (f / "predictions.csv").exists():
             print(f"missing: {f.relative_to(ROOT)}")
             continue
-        runs[f"{m}_ft"] = (heldout(pd.read_csv(f / "predictions.csv")), pd.read_csv(f / "val.csv"))
+        runs[f"{m}_ft"] = (heldout(pd.read_csv(f / "predictions.csv")), pd.read_csv(f / "oof.csv"))
         runs[m] = (heldout(pd.read_csv(RES / "loso" / m / "seed0" / "predictions.csv")), probe_val(m, splits))
     runs[BASELINE] = (heldout(pd.read_csv(RES / "loso" / BASELINE / "seed0" / "predictions.csv")),
                       probe_val(BASELINE, splits))

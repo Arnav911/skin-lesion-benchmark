@@ -16,6 +16,10 @@ The model's logit is recomputed end to end and compared with the saved predictio
 Writes results/xai/<model>/scores.csv (one row per image x method) and, for the first 3 images per unit,
 results/xai/<model>/maps/<setting>__<image>.npz (float16 maps) for figures. --out-dir xai_smoke writes a
 throw-away copy (the sample in results/xai/sample.csv is shared).
+
+E6 stability (D-033): --seed s explains the same sample with the seed-s heads (grouped-CV images are re-assigned
+to the seed-s outer fold that tested them) into results/xai_seed<s>/. --save-maps stores every map at 56x56
+(float16, maps_small.npz per model); --maps-only computes maps without deletion/insertion scoring (seed 0).
 """
 from __future__ import annotations
 
@@ -89,16 +93,22 @@ def load_images(paths: list[str], tf) -> torch.Tensor:
 
 
 def explain_model(model_name: str, sample: pd.DataFrame, cfg: dict, mcfg: dict, device: torch.device,
-                  xai_dir) -> None:
+                  xai_dir, save_maps: bool = False, maps_only: bool = False) -> None:
     xcfg, res = cfg["xai"], resolve(cfg["paths"]["results"])
     seed = xcfg["seed"]
+    small: dict[str, np.ndarray] = {}
+    small_path = xai_dir / model_name / "maps_small.npz"
+    if small_path.exists():
+        small = dict(np.load(small_path))
     out_dir = xai_dir / model_name
     (out_dir / "maps").mkdir(parents=True, exist_ok=True)
     out_csv = out_dir / "scores.csv"
     done = set()
-    if out_csv.exists():
+    if out_csv.exists() and not maps_only:
         prev = pd.read_csv(out_csv)
         done = set(zip(prev["setting"], prev["image_id"]))
+    if maps_only:
+        done = {tuple(k.split("|", 2)[:2]) for k in small}
     manifest = pd.read_csv(resolve(cfg["paths"]["processed"]) / "manifest.csv", usecols=["image_id", "path"])
     paths = manifest.set_index("image_id")["path"]
     saved = {d: pd.read_csv(res / d / model_name / f"seed{seed}" / "predictions.csv").assign(
@@ -148,6 +158,16 @@ def explain_model(model_name: str, sample: pd.DataFrame, cfg: dict, mcfg: dict, 
             maps["random"] = random_map((1, *x.shape[-2:]), seed=img_seed).to(device)
             maps["centre_disc"] = centre_disc_map((1, *x.shape[-2:])).to(device)
             maps = {k: v[0].detach().float().cpu().numpy() for k, v in maps.items()}
+            if save_maps or maps_only:
+                for k, v in maps.items():
+                    if k not in ("random", "centre_disc"):
+                        t = torch.from_numpy(np.asarray(v, dtype=np.float32)).reshape(1, 1, *np.shape(v)[-2:])
+                        small[f"{r['setting']}|{r['image_id']}|{k}"] = torch.nn.functional.interpolate(
+                            t, size=(56, 56), mode="area")[0, 0].numpy().astype(np.float16)
+            if maps_only:
+                rows.append({"image_id": r["image_id"], "logit_abs_diff": abs(z - float(
+                    saved[design].loc[(outer, r["image_id"])])), "seconds": time.time() - t0})
+                continue
             key = (r["setting"], r["unit"])
             if n_maps.get(key, 0) < N_EXAMPLE_MAPS:
                 n_maps[key] = n_maps.get(key, 0) + 1
@@ -161,7 +181,10 @@ def explain_model(model_name: str, sample: pd.DataFrame, cfg: dict, mcfg: dict, 
                              "image_id": r["image_id"], "y": int(r["y"]), "fst_group": r["fst_group"],
                              "logit": z, "logit_saved": z_saved, "logit_abs_diff": abs(z - z_saved),
                              "sign": sign, "method": m, **sc, "seconds": time.time() - t0})
-        pd.DataFrame(rows).to_csv(out_csv, mode="a", header=not out_csv.exists(), index=False)
+        if save_maps or maps_only:
+            np.savez(small_path, **small)
+        if not maps_only:
+            pd.DataFrame(rows).to_csv(out_csv, mode="a", header=not out_csv.exists(), index=False)
         d = pd.DataFrame(rows)
         logging.info("%s %s %s: %d images, max |logit - saved| %.3g, %.1f s/image", model_name, design, outer,
                      d["image_id"].nunique(), d["logit_abs_diff"].max(),
@@ -174,7 +197,11 @@ def main() -> None:
     ap.add_argument("--models", default="configs/models.yaml")
     ap.add_argument("--model", default="deep")
     ap.add_argument("--limit", type=int, default=0, help="images per (setting, unit); 0 = the full sample")
-    ap.add_argument("--out-dir", default="xai", help="folder under results/ (smoke tests: xai_smoke, wiped first)")
+    ap.add_argument("--out-dir", default=None, help="folder under results/ (default xai, or xai_seed<s>); "
+                    "folders starting with xai_smoke are wiped first")
+    ap.add_argument("--seed", type=int, default=None, help="heads to explain (default: xai.seed in the config)")
+    ap.add_argument("--save-maps", action="store_true", help="keep every map at 56x56 (D-033)")
+    ap.add_argument("--maps-only", action="store_true", help="maps without deletion/insertion scoring (D-033)")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     cfg, mcfg = load_yaml(resolve(args.config)), load_yaml(resolve(args.models))
@@ -189,13 +216,21 @@ def main() -> None:
         sample = build_sample(cfg, [m for m in cfg["models"] if m in mcfg["backbones"]])
         sample_csv.parent.mkdir(parents=True, exist_ok=True)
         sample.to_csv(sample_csv, index=False)
+    if args.seed is not None and args.seed != cfg["xai"]["seed"]:
+        # same images, seed-s models: a grouped-CV image is explained by the seed-s outer fold that tested it
+        gcv = pd.read_csv(resolve(cfg["paths"]["splits"]) / f"grouped_cv_seed{args.seed}.csv").set_index("image_id")
+        ind = sample["design"] == "grouped_cv"
+        sample["outer"] = sample["outer"].astype(str)
+        sample.loc[ind, "outer"] = gcv.loc[sample.loc[ind, "image_id"], "outer"].astype(str).to_numpy()
+        cfg["xai"]["seed"] = args.seed
+    out_name = args.out_dir or ("xai" if cfg["xai"]["seed"] == 0 else f"xai_seed{cfg['xai']['seed']}")
     if args.limit:
         sample = sample.groupby(["setting", "unit"], sort=False).head(args.limit)
-    xai_dir = res / args.out_dir
-    if args.out_dir != "xai" and xai_dir.exists():
+    xai_dir = res / out_name
+    if out_name.startswith("xai_smoke") and xai_dir.exists():
         shutil.rmtree(xai_dir)
     for m in models:
-        explain_model(m, sample, cfg, mcfg, device, xai_dir)
+        explain_model(m, sample, cfg, mcfg, device, xai_dir, args.save_maps, args.maps_only)
 
 
 if __name__ == "__main__":

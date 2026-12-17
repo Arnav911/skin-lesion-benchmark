@@ -1,6 +1,7 @@
 """Aggregate results/ into summary tables (results/summary/*.csv).
 
   python scripts/aggregate.py
+  python scripts/aggregate.py --sub melanoma     # results/melanoma -> results/summary/melanoma (D-031)
 
 Tables
   loso_metrics.csv      model x held-out cohort: mean/sd over seeds, raw and calibrated probabilities
@@ -140,6 +141,13 @@ def selection_check() -> pd.DataFrame:
 
 
 def main() -> None:
+    global RES, OUT
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sub", default="", help="results sub-tree, e.g. melanoma")
+    a = ap.parse_args()
+    if a.sub:
+        RES, OUT = RES / a.sub, OUT / a.sub
     OUT.mkdir(parents=True, exist_ok=True)
     models = load_yaml(ROOT / "configs/default.yaml")["models"]
     t1, t2, t3 = loso_table(), indomain_vs_loso(), friedman(models)

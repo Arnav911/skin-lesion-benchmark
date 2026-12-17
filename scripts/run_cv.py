@@ -48,7 +48,9 @@ def run(model: str, design: str, seed: int, fraction: float, cfg: dict, mcfg: di
     splits = pd.read_csv(resolve(cfg["paths"]["splits"]) / f"{design}_seed{seed}.csv")
     manifest = pd.read_csv(resolve(cfg["paths"]["processed"]) / "manifest.csv").set_index("image_id")
     X = load_features(resolve(cfg["paths"]["processed"]) / "features", model, splits["image_id"])
-    y = splits["malignant"].to_numpy().astype(int)
+    label = cfg.get("label", "malignant")  # D-031: "melanoma" for the secondary melanoma-vs-rest task
+    y = manifest.loc[splits["image_id"], label].to_numpy().astype(int)
+    assert label != "malignant" or (y == splits["malignant"].to_numpy()).all()
     p = mcfg["probe"]
     base = ProbeConfig(epochs=p["epochs"], patience=p["patience"], batch_size=p["batch_size"], lr=p["lr"],
                        standardize=p["standardize"], seed=seed)
@@ -93,7 +95,7 @@ def run(model: str, design: str, seed: int, fraction: float, cfg: dict, mcfg: di
     pd.concat(sels).to_csv(out / "selection.csv", index=False)
     pd.DataFrame(metrics).to_csv(out / "fold_metrics.csv", index=False)
     (out / "run.json").write_text(json.dumps({
-        "model": model, "design": design, "seed": seed, "train_fraction": fraction,
+        "model": model, "design": design, "seed": seed, "label": label, "train_fraction": fraction,
         "timm": mcfg["backbones"].get(model, {}).get("timm") or {**mcfg["baselines"], **mcfg.get("negative_controls", {})}[model]["features"],
         "probe": p, "threshold_rule": cfg["threshold"], "git_commit": git_commit(),
         "python": platform.python_version(), "torch": torch.__version__, "sklearn": sklearn.__version__,

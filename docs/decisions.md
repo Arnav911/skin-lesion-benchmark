@@ -262,3 +262,17 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
     0.04 on ISIC 2020, 0.05 on PAD-UFES-20, 0.06 on Fitzpatrick17k and 0.07-0.085 on DDI. H2 (n = 30) can only
     detect |rho| >= 0.49. With 6 held-out blocks Wilcoxon + Holm over 4 models cannot reach p < 0.05 (smallest
     adjusted p 0.125), which is why per-cohort bootstrap CIs are the primary E3 evidence (D-017).
+- D-033 results (2026-12-18, seeds 0-2, 1,941 images x 4 models; `results/summary/xai_stability_*.csv`,
+  `xai_faithfulness_xai_seed{1,2}.csv`, `xai_h4_xai_seed{1,2}.csv`):
+  - Pre-specified verdict: **conclusions stable**. In every seed Grad-CAM has the largest share of cells with
+    excess-over-random CI above 0 for every model (share 1.0 in all 12 model x seed cases), and no primary H4
+    contrast has D > 0 with Holm p < 0.05 (seed 1: D -0.21 to -0.08, Holm p >= 0.40; seed 2: D -0.20 to +0.08,
+    Holm p >= 0.24). H4 stays not supported.
+  - Map stability (median per-image Spearman between seeds): Grad-CAM 0.84-0.91 in-domain and 0.99 external;
+    IG and IG-blur 0.82-0.90 in-domain and 0.98-0.995 external; different-image floors <= 0.14. External maps are
+    more stable because all LOSO seeds share one training set and differ only in head initialisation/inner folds.
+  - Grad-CAM++ (CNNs, Swin) and attention rollout reach 0.80-1.00 but their different-image floors are 0.49-0.66,
+    so those maps are largely image-independent and the high stability is uninformative. **ViT Grad-CAM++ is
+    unstable** (median 0.02-0.04, scores rho 0.29-0.31): report it as unreliable, not as a finding.
+  - Score stability (Spearman of excess faithfulness between seeds): 0.65-0.97 for every method except ViT
+    Grad-CAM++. Limitation stated: frozen backbones, so this measures head/fold dependence only.

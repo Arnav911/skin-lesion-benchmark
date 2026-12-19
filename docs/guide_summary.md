@@ -12,7 +12,8 @@
 - **The two additions you approved on 17 Dec:**
   - **Explanation stability across seeds (D-033): done.** The conclusions are the same in all 3 seeds.
   - **Fine-tuning check (D-030):**
-    - ResNet-50 is nearly finished; it runs on the MacBook under the full nested protocol.
+    - ResNet-50 is done (20 Dec). All 5 pre-specified checks hold: the conclusions do not depend on frozen features.
+    - Fine-tuning raises held-out AUROC by 0.041 (0.760 vs 0.719), but in-domain rises too, so the drop stays.
     - ViT-B comes next (about 45 h of training).
 - **Still to finish:** the melanoma-only secondary task (D-031), with 1 of 5 models done.
 

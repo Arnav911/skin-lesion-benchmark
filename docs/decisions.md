@@ -276,3 +276,15 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
     unstable** (median 0.02-0.04, scores rho 0.29-0.31): report it as unreliable, not as a finding.
   - Score stability (Spearman of excess faithfulness between seeds): 0.65-0.97 for every method except ViT
     Grad-CAM++. Limitation stated: frozen backbones, so this measures head/fold dependence only.
+- D-030 results, ResNet-50 only (interim; 2026-12-20, seed 0, 5 units, 19-20 Dec on the MacBook, MPS;
+  `results/summary/finetune_{cohorts,summary,checks}.csv`; ViT-B/16 not yet run):
+  - Pre-specified verdict for ResNet-50: **conclusions hold** (5 of 5 checks). (1) mean external drop 0.137 > 0
+    (probe 0.125); (2) held-out AUROC minus handcrafted baseline +0.081, same sign as the probe (+0.040);
+    (3) AUROC on FST V-VI minus I-II -0.042 (probe -0.025); (4) calibrated ECE max 0.41 (PAD-UFES-20), > 0.10 in
+    5 of 6 cohorts; (5) locked-threshold specificity misses 0.80 by > 0.05 in 6 of 6 cohorts (0.23-0.56 on BCN20000,
+    DDI, Fitzpatrick17k, PAD-UFES-20; 0.93-0.94 on HAM10000 and ISIC 2020).
+  - Descriptive: fine-tuned minus probe held-out AUROC +0.041 (95 % cluster-bootstrap CI 0.029 to 0.053; 0.760 vs
+    0.719), higher on all 6 cohorts (+0.008 BCN20000 to +0.088 DDI). In-domain OOF AUROC rises too (0.88-0.91 vs
+    0.82-0.87), so the external drop does not shrink. Inner best epochs 2-9; final models 4-6 epochs.
+  - Rebuild check: `bash scripts/rebuild_results.sh --check` reproduced all 41 summary files (tol 1e-9).
+  - Stated: one seed, one backbone so far; the verdict covers ResNet-50 only until ViT-B/16 is run.

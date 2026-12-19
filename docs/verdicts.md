@@ -1,8 +1,8 @@
 # Verdicts on H1–H4
 
-Status 2026-12-19. Built from `results/summary/*.csv` (tables: `results/paper/tables.md`, rebuilt by
+Status 2026-12-20. Built from `results/summary/*.csv` (tables: `results/paper/tables.md`, rebuilt by
 `bash scripts/rebuild_results.sh`). Frozen ImageNet-21k backbones with nested linear probes, seeds 0–2, AK excluded
-(D-002). Still to come: the fine-tuning check (D-030: ResNet-50 running, ViT-B to follow) and the melanoma-only task
+(D-002). Fine-tuning check (D-030): ResNet-50 done, all 5 checks hold (see H3); ViT-B to follow. Still to come: the melanoma-only task
 (D-031). Each verdict below names what could still change it.
 
 | | Hypothesis | Verdict | Strength |
@@ -100,7 +100,9 @@ stay large.
 handcrafted gain is real on some cohorts but vanishes on DDI and ISIC 2020. Write it as "small and cohort-dependent",
 not "no difference".
 
-**Could change.** If fine-tuning (D-030) moves the deep-minus-baseline sign, the D-030 check flags it.
+**Could change.** Fine-tuned ResNet-50 (D-030) keeps the sign and widens the gain over the baseline (+0.081 vs
++0.040 held-out AUROC; fine-tuned minus probe +0.041, CI 0.029 to 0.053), and the external drop stays (0.137).
+ViT-B fine-tuning is still to run.
 
 ---
 

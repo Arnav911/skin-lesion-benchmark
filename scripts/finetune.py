@@ -17,6 +17,8 @@ Outputs in results/finetune_nested/<model>/seed<s>/ (same columns as run_cv.py):
   curves.csv       per-epoch losses           fold_metrics.csv per unit: metrics, epochs, temperature, threshold
   unit_<u>.final.pt  final weights            run.json
 Resumes at inner-fold granularity: finished folds and units are skipped.
+--stages runs only the named stages (`<unit>:inner<j>` or `<unit>:final`, comma-separated), so a long run can be
+split into sessions (scripts/finetune_batches.sh). Each stage reseeds, so a split run equals an unsplit one.
 """
 from __future__ import annotations
 
@@ -37,6 +39,23 @@ from skinbench.utils.config import load_yaml, resolve
 from skinbench.utils.repro import get_device, seed_everything
 
 ALL = "all_training_cohorts"
+
+
+def parse_stages(spec: str | None) -> set[tuple[str, str]] | None:
+    """'a:inner0,a:final' -> {('a', 'inner0'), ('a', 'final')}; None = every stage."""
+    if not spec:
+        return None
+    out = set()
+    for item in spec.split(","):
+        u, _, st = item.strip().rpartition(":")
+        if not u or not (st == "final" or (st.startswith("inner") and st[5:].isdigit())):
+            raise SystemExit(f"bad stage {item!r}: use <unit>:inner<j> or <unit>:final")
+        out.add((u, st))
+    return out
+
+
+def wanted(stages: set[tuple[str, str]] | None, unit: str, stage: str) -> bool:
+    return stages is None or (unit, stage) in stages
 
 
 def unit_inner(splits: pd.DataFrame, u: str, test_only: list[str]) -> np.ndarray:
@@ -61,6 +80,7 @@ def main() -> None:
     ap.add_argument("--amp", action="store_true", help="fp16 autocast (CUDA only)")
     ap.add_argument("--workers", type=int, default=None)
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--stages", default=None, help="comma-separated <unit>:inner<j> / <unit>:final; default all")
     args = ap.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M")
     cfg, mcfg = load_yaml(args.config), load_yaml(args.models)
@@ -85,6 +105,12 @@ def main() -> None:
     units = [c for c in sorted(np.unique(coh)) if c not in test_only] + [ALL]
     if args.unit != "all":
         units = [args.unit]
+    stages = parse_stages(args.stages)
+    if stages is not None:
+        bad = {u for u, _ in stages} - set(units)
+        if bad:
+            raise SystemExit(f"--stages names unknown units: {sorted(bad)}")
+        units = [u for u in units if any(su == u for su, _ in stages)]
     fc = FTConfig(timm_name=mcfg["backbones"][args.model]["timm"], image_size=mcfg["image_size"],
                   batch_size=ft["batch_size"], micro_batch=args.micro_batch, lr=ft["lr"],
                   weight_decay=ft["weight_decay"], max_epochs=2 if args.smoke else ft["max_epochs"],
@@ -107,7 +133,7 @@ def main() -> None:
         # 1. inner CV with early stopping -> OOF logits
         for j in folds:
             part = out / f"unit_{u}.inner{j}.json"
-            if part.exists():
+            if part.exists() or not wanted(stages, u, f"inner{j}"):
                 continue
             tr = subset(np.flatnonzero((inner >= 0) & (inner != j)), fc, rng)
             va = subset(np.flatnonzero(inner == j), fc, rng)
@@ -119,6 +145,11 @@ def main() -> None:
             r["curves"].assign(outer=u, phase=f"inner{j}").to_csv(out / f"unit_{u}.inner{j}.curves.csv", index=False)
             part.write_text(json.dumps({"best_epoch": r["best_epoch"], "seconds": round(time.time() - t0, 1)}))
             del r
+        if not wanted(stages, u, "final"):
+            continue
+        missing = [j for j in folds if not (out / f"unit_{u}.inner{j}.json").exists()]
+        if missing:
+            raise SystemExit(f"{u}: final stage needs inner folds {missing} first")
         # 2. temperature and locked threshold on OOF
         oof = pd.concat([pd.read_csv(out / f"unit_{u}.inner{j}.oof.csv") for j in folds])
         T = fit_temperature(oof["logit"].to_numpy(), oof["y"].to_numpy())

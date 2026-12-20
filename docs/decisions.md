@@ -288,3 +288,7 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
     0.82-0.87), so the external drop does not shrink. Inner best epochs 2-9; final models 4-6 epochs.
   - Rebuild check: `bash scripts/rebuild_results.sh --check` reproduced all 41 summary files (tol 1e-9).
   - Stated: one seed, one backbone so far; the verdict covers ResNet-50 only until ViT-B/16 is run.
+  - ViT-B/16 run plan (2026-12-20, execution only, no protocol change): split into 8 sessions of whole stages
+    (`scripts/finetune.py --stages`, `scripts/finetune_batches.sh 1-8`, ~4-6 h each, ~41 h in all). Stages reseed,
+    so the split equals one long run. Measured on the M4 Pro: ViT-B train step 43 img/s with the stock patch
+    embedding vs 46 img/s with PatchLinear, so fine-tuning (no input gradient) keeps the stock model.

@@ -16,7 +16,9 @@
       depend on frozen features.
     - Fine-tuning raises held-out AUROC by 0.041 (ResNet-50) and 0.021 (ViT-B), but in-domain rises too, so the
       drop stays. The skin-tone gap gets wider, not smaller.
-- **Still to finish:** the melanoma-only secondary task (D-031), with 1 of 5 models done.
+- **Melanoma-only secondary task (D-031): done (22 Dec).** The same pattern holds: every deep model drops on new
+  cohorts, and no model beats the handcrafted baseline after correction. Melanoma is harder (held-out AUROC
+  0.62-0.72), and the best model changes (ViT-B instead of Swin-B).
 
 **Process**
 - Every analysis choice is in the decisions log (D-001 to D-033). Each plan was committed before its run.
@@ -46,9 +48,9 @@
 
 | When | What |
 |---|---|
-| Dec 2026 – Jan 2027 | Finish the melanoma task; final tables and figures |
+| Dec 2026 – Jan 2027 | Final tables and figures; literature review and first draft |
 | Jan – Feb 2027 | Literature re-check; full draft for *Academia Biology*; TRIPOD+AI and CLAIM checklists |
 | Feb 2027 | Your review of the draft |
 | Mar 2027 | Public release of code, splits and duplicate lists (no DDI images, per its data-use agreement); OSF registration; Zenodo DOI; submission before 31 March |
 
-**Nothing needs your decision right now.** We will bring the D-031 results to you when they are in.
+**Nothing needs your decision right now.** All experiments are finished; next we write the paper.

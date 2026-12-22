@@ -308,3 +308,20 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
     estimate (no CI pre-specified), worth stating because fine-tuning does not close it.
   - Inner best epochs: ViT-B 2-6 (final 2-4 epochs), ResNet-50 2-9 (final 4-6). Rebuild check after the ViT run:
     41/41 summary files reproduced (tol 1e-9).
+- D-031 results (2026-12-22, 5 models x LOSO + grouped CV x seeds 0-2; `results/summary/melanoma/*.csv`, paper
+  table S3; ResNet-50 LOSO seeds 0-1 from 17 Dec, the other 28 runs 22 Dec):
+  - Pre-specified question (a), external drop > 0 for every deep model: **yes**. Mean in-domain minus LOSO AUROC
+    0.084-0.136 (ResNet-50 0.084, EfficientNetV2-S 0.096, ViT-B 0.100, Swin-B 0.136; handcrafted 0.076), and
+    > 0 in every training cohort for every deep model (smallest 0.041).
+  - Question (b), no model beats the baseline after Holm across held-out cohorts: **yes**. Friedman over all
+    models p 0.018; Wilcoxon vs baseline Holm p 0.125 (ResNet-50, ViT-B) to 0.31. As in the primary task, 6
+    blocks cannot reach p < 0.05 after Holm.
+  - So the primary pattern recurs under the melanoma label. Descriptive: per-cohort delta vs baseline CI above 0
+    in 11 of 24 model x cohort cells (BCN20000 all 4, ISIC 2020 3, Fitzpatrick17k 2, HAM10000 1), never below 0.
+    Melanoma is harder than malignant vs benign: mean LOSO AUROC 0.615-0.715, 0.02-0.07 below primary for every
+    model. ViT-B ranks first (0.715; primary: Swin-B), so the model ranking depends on the task while the drop
+    and the baseline result do not.
+  - DDI (21 melanomas) is near or below chance for every model (0.35-0.55) and is reported as unstable, as
+    pre-specified. Locked-threshold specificity misses 0.80 by > 0.05 in most cells (0.35-0.97).
+  - Probe selection matches the primary run (18 LOSO and 15 grouped-CV fits per model x seed). Rebuild check
+    after the runs: 46/46 summary files reproduced (tol 1e-9).

@@ -2,8 +2,9 @@
 
 Status 2026-12-22. Built from `results/summary/*.csv` (tables: `results/paper/tables.md`, rebuilt by
 `bash scripts/rebuild_results.sh`). Frozen ImageNet-21k backbones with nested linear probes, seeds 0–2, AK excluded
-(D-002). Fine-tuning check (D-030): done for ResNet-50 and ViT-B, all 5 checks hold for both (see H3). Still to come: the melanoma-only task
-(D-031). Each verdict below names what could still change it.
+(D-002). Fine-tuning check (D-030): done for ResNet-50 and ViT-B, all 5 checks hold for both (see H3). Melanoma-only task (D-031): done, the
+primary pattern recurs (external drop for every deep model, no model beats the baseline after Holm; ViT-B ranks
+first there, Swin-B in the primary task). Each verdict below names what could still change it.
 
 | | Hypothesis | Verdict | Strength |
 |---|---|---|---|

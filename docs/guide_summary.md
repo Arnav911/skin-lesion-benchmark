@@ -12,9 +12,10 @@
 - **The two additions you approved on 17 Dec:**
   - **Explanation stability across seeds (D-033): done.** The conclusions are the same in all 3 seeds.
   - **Fine-tuning check (D-030):**
-    - ResNet-50 is done (20 Dec). All 5 pre-specified checks hold: the conclusions do not depend on frozen features.
-    - Fine-tuning raises held-out AUROC by 0.041 (0.760 vs 0.719), but in-domain rises too, so the drop stays.
-    - ViT-B comes next (about 45 h of training).
+    - Done for ResNet-50 and ViT-B (22 Dec). All 5 pre-specified checks hold for both: the conclusions do not
+      depend on frozen features.
+    - Fine-tuning raises held-out AUROC by 0.041 (ResNet-50) and 0.021 (ViT-B), but in-domain rises too, so the
+      drop stays. The skin-tone gap gets wider, not smaller.
 - **Still to finish:** the melanoma-only secondary task (D-031), with 1 of 5 models done.
 
 **Process**
@@ -45,9 +46,9 @@
 
 | When | What |
 |---|---|
-| Dec 2026 – Jan 2027 | Finish fine-tuning (ResNet-50, then ViT-B) and the melanoma task; final tables and figures |
+| Dec 2026 – Jan 2027 | Finish the melanoma task; final tables and figures |
 | Jan – Feb 2027 | Literature re-check; full draft for *Academia Biology*; TRIPOD+AI and CLAIM checklists |
 | Feb 2027 | Your review of the draft |
 | Mar 2027 | Public release of code, splits and duplicate lists (no DDI images, per its data-use agreement); OSF registration; Zenodo DOI; submission before 31 March |
 
-**Nothing needs your decision right now.** We will bring the D-030 and D-031 results to you when they are in.
+**Nothing needs your decision right now.** We will bring the D-031 results to you when they are in.

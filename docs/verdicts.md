@@ -1,8 +1,8 @@
 # Verdicts on H1–H4
 
-Status 2026-12-20. Built from `results/summary/*.csv` (tables: `results/paper/tables.md`, rebuilt by
+Status 2026-12-22. Built from `results/summary/*.csv` (tables: `results/paper/tables.md`, rebuilt by
 `bash scripts/rebuild_results.sh`). Frozen ImageNet-21k backbones with nested linear probes, seeds 0–2, AK excluded
-(D-002). Fine-tuning check (D-030): ResNet-50 done, all 5 checks hold (see H3); ViT-B to follow. Still to come: the melanoma-only task
+(D-002). Fine-tuning check (D-030): done for ResNet-50 and ViT-B, all 5 checks hold for both (see H3). Still to come: the melanoma-only task
 (D-031). Each verdict below names what could still change it.
 
 | | Hypothesis | Verdict | Strength |
@@ -100,9 +100,10 @@ stay large.
 handcrafted gain is real on some cohorts but vanishes on DDI and ISIC 2020. Write it as "small and cohort-dependent",
 not "no difference".
 
-**Could change.** Fine-tuned ResNet-50 (D-030) keeps the sign and widens the gain over the baseline (+0.081 vs
-+0.040 held-out AUROC; fine-tuned minus probe +0.041, CI 0.029 to 0.053), and the external drop stays (0.137).
-ViT-B fine-tuning is still to run.
+**Fine-tuning (D-030) confirms it.** Fine-tuned ResNet-50 and ViT-B keep the sign and widen the gain over the
+baseline (+0.081 and +0.075 held-out AUROC, vs +0.040 and +0.054 as probes). Fine-tuning adds +0.041 (CI 0.029 to
+0.053) and +0.021 (CI 0.008 to 0.033); the two end within 0.006 of each other, and the external drop stays
+(0.137, 0.142). The skin-tone gap widens under fine-tuning (to -0.042 and -0.078).
 
 ---
 

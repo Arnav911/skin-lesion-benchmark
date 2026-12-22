@@ -292,3 +292,19 @@ the alternative as a sensitivity analysis. That is the paper's own argument, so 
     (`scripts/finetune.py --stages`, `scripts/finetune_batches.sh 1-8`, ~4-6 h each, ~41 h in all). Stages reseed,
     so the split equals one long run. Measured on the M4 Pro: ViT-B train step 43 img/s with the stock patch
     embedding vs 46 img/s with PatchLinear, so fine-tuning (no input gradient) keeps the stock model.
+- D-030 results, final (2026-12-22, seed 0, both backbones; ViT-B/16 run 20-22 Dec in 8 sessions;
+  `results/summary/finetune_{cohorts,summary,checks}.csv`, paper tables S4-S5):
+  - Pre-specified verdict: **conclusions hold for both fine-tuned models** (5 of 5 checks each). ViT-B/16:
+    (1) mean external drop 0.142 > 0 (probe 0.148); (2) held-out AUROC minus handcrafted baseline +0.075, same
+    sign as the probe (+0.054); (3) FST V-VI minus I-II AUROC -0.078 (probe -0.037); (4) calibrated ECE max 0.34
+    (PAD-UFES-20), > 0.10 in 4 of 6 cohorts; (5) locked-threshold specificity misses 0.80 by > 0.05 in 6 of 6
+    (0.06-0.58 on Fitzpatrick17k, DDI, BCN20000, PAD-UFES-20; 0.85-0.96 on HAM10000, ISIC 2020).
+  - Descriptive: fine-tuned minus probe held-out AUROC +0.021 for ViT-B (CI 0.008 to 0.033; 0.754 vs 0.733) and
+    +0.041 for ResNet-50 (above). ViT-B gains on BCN20000 (+0.079), DDI (+0.043), ISIC 2020 (+0.022) and
+    PAD-UFES-20 (+0.009) and loses on HAM10000 (-0.019) and Fitzpatrick17k (-0.010). After fine-tuning the two
+    backbones are within 0.006 AUROC (0.760 vs 0.754), so the small architecture range (H3) holds. In-domain OOF
+    AUROC 0.88-0.91 for both, so the external drop stays (0.137, 0.142). The skin-tone gap widens under
+    fine-tuning for both backbones (ResNet -0.025 -> -0.042, ViT -0.037 -> -0.078): report it as a point
+    estimate (no CI pre-specified), worth stating because fine-tuning does not close it.
+  - Inner best epochs: ViT-B 2-6 (final 2-4 epochs), ResNet-50 2-9 (final 4-6). Rebuild check after the ViT run:
+    41/41 summary files reproduced (tol 1e-9).

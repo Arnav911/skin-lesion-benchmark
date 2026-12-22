@@ -46,6 +46,10 @@ plt.rcParams.update({
 })
 
 
+SHORT2 = {"resnet50": "ResNet-50", "efficientnetv2_rw_s": "EfficientNet\nV2-S", "vit_base_patch16_224": "ViT-B/16",
+          "swin_base_patch4_window7_224": "Swin-B", "logreg_frozen_features": "Handcrafted\nLR"}
+
+
 def save(fig, name: str) -> None:
     fig.savefig(OUT / name)
     plt.close(fig)
@@ -79,20 +83,20 @@ def fig_design() -> None:
     for x0, x1 in ((23.3, 25.7), (48.8, 51.2), (74.3, 76.7)):
         arrow(x0, 53, x1, 53)
 
-    box(12, 25, 34, 12, "Pooled grouped CV (in-domain)\n5 outer × 3 inner folds, seeds 0–2", "#f4f4f4", INK2,
+    box(9, 28, 37, 10, "Pooled grouped CV (in-domain)\n5 outer × 3 inner folds, seeds 0–2", "#f4f4f4", INK2,
         size=6.2)
-    box(54, 25, 34, 12, "Leave-one-source-out (held out)\nDDI and Fitzpatrick17k never trained on", "#f4f4f4",
+    box(54, 28, 37, 10, "Leave-one-source-out (held out)\nDDI, Fitzpatrick17k: test only", "#f4f4f4",
         INK2, size=6.2)
-    arrow(88, 44.2, 72, 37.8), arrow(88, 44.2, 30, 37.8)
+    arrow(88, 44.2, 72.5, 38.8), arrow(88, 44.2, 27.5, 38.8)
 
     outs = [("Learning\ndynamics (E2)", 1), ("Architecture vs\nbaseline (E3)", 21), ("Calibration &\ntransfer (E4)", 41),
             ("Skin-type\nequity (E5)", 61), ("Saliency\nfaithfulness (E6)", 81)]
     for t, x in outs:
         box(x + 0.5, 2, 17, 11, t, "#fdeef4", "#ee7fac", size=6.5)
     for _, x in outs:
-        arrow(50, 21.0, x + 9, 13.8)
-    ax.text(50, 22.6, "thresholds, temperature and early stopping fitted on inner folds only",
-            ha="center", va="bottom", fontsize=5.9, style="italic", color=INK2)
+        arrow(50, 18.6, x + 9, 13.8)
+    ax.text(50, 22.4, "thresholds, temperature and early stopping fitted on inner folds only",
+            ha="center", va="center", fontsize=5.9, style="italic", color=INK2)
     save(fig, "fig01_design.png")
 
 
@@ -247,7 +251,8 @@ def fig_forest() -> None:
     ax.set_xlabel("held-out AUROC, deep model minus handcrafted baseline (95% cluster-bootstrap CI)")
     h = [plt.Line2D([], [], marker="o", ls="", color=COLOR[m], ms=4, label=NAME[m]) for m in DEEP]
     h.append(plt.Line2D([], [], marker="o", ls="", mfc="white", mec=INK2, ms=4, label="CI includes 0"))
-    ax.legend(handles=h, loc="lower right", ncol=1, fontsize=6.3)
+    ax.legend(handles=h, loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=5, fontsize=6.3, handletextpad=0.2,
+              columnspacing=1.0)
     save(fig, "fig06_deep_vs_baseline.png")
 
 
@@ -398,7 +403,7 @@ def fig_xai() -> None:
     methods = [("grad_cam", "Grad-CAM"), ("grad_cam_pp", "Grad-CAM++"), ("integrated_gradients", "Integrated Grad."),
                ("attention_rollout", "Attn. rollout"), ("centre_disc", "Centred disc")]
     mcol = dict(zip([m for m, _ in methods], ["#257de0", "#00b894", "#f47230", "#9b59b6", "#9aa5b1"]))
-    fig, (a, b) = plt.subplots(1, 2, figsize=(W, 2.5), gridspec_kw={"width_ratios": [1.6, 1]})
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W, 2.5), gridspec_kw={"width_ratios": [1.75, 1]})
     xpos = np.arange(len(DEEP))
     for k, (meth, lab) in enumerate(methods):
         for j, m in enumerate(DEEP):
@@ -411,7 +416,7 @@ def fig_xai() -> None:
                   else None)
             a.plot([xx, xx], [lo, hi], color=INK, lw=0.6)
     a.axhline(0, color=INK, lw=0.6)
-    a.set_xticks(xpos, [NAME[m] for m in DEEP], fontsize=6.3, rotation=20, ha="right"), a.grid(axis="x", visible=False)
+    a.set_xticks(xpos, [SHORT2[m] for m in DEEP], fontsize=5.9), a.grid(axis="x", visible=False)
     a.set_ylabel("insertion − deletion AUC\nabove random map (held out)", fontsize=6.8)
     hh, ll = a.get_legend_handles_labels()
     order = [ll.index(l) for _, l in methods if l in ll]
@@ -428,7 +433,7 @@ def fig_xai() -> None:
     b.axvline(0, color=INK2, lw=0.7, ls=":")
     b.set_yticks(y, [NAME[m] for m in DEEP], fontsize=6.6), b.grid(axis="y", visible=False)
     b.set_xlabel("D = faithfulness loss − accuracy loss", fontsize=6.8)
-    b.set_title("H4 predicts D > 0", fontsize=6.3, color=INK2, pad=2, loc="right")
+    b.set_title("H4 predicts D > 0", fontsize=6.3, color=INK2, pad=9, loc="right")
     b.text(-0.02, 1.04, "(b)", transform=b.transAxes, fontsize=8, fontweight="bold")
     fig.tight_layout(w_pad=0.8, rect=(0, 0.07, 1, 1))
     save(fig, "fig12_xai.png")
@@ -450,9 +455,13 @@ def fig_finetune() -> None:
         ax.scatter(ft, y, s=16, color=COLOR[m], zorder=3, label="fine-tuned")
         ax.scatter(bl, y, s=14, marker="|", color=INK2, zorder=3, label="handcrafted LR")
         ax.set_title(NAME[m], fontsize=7.5, pad=2), ax.set_xlabel("held-out AUROC"), ax.set_xlim(0.6, 0.9)
-        ax.grid(axis="y", visible=False), ax.legend(fontsize=5.8, loc="lower right", handletextpad=0.2)
+        ax.grid(axis="y", visible=False)
     axs[0].set_yticks(y, [CNAME[c] for c in COH])
-    fig.tight_layout(w_pad=0.6)
+    h = [plt.Line2D([], [], marker="o", ls="", mfc="white", mec=INK2, ms=4, label="frozen probe"),
+         plt.Line2D([], [], marker="o", ls="", color=INK2, ms=4, label="fine-tuned"),
+         plt.Line2D([], [], marker="|", ls="", color=INK2, ms=6, label="handcrafted LR")]
+    fig.legend(handles=h, loc="lower center", ncol=3, fontsize=6.3, bbox_to_anchor=(0.5, -0.01), handletextpad=0.2)
+    fig.tight_layout(w_pad=0.6, rect=(0, 0.08, 1, 1))
     save(fig, "fig13_finetune.png")
 
 
@@ -462,25 +471,25 @@ def fig_melanoma() -> None:
     q = cal(pd.read_csv(S / "melanoma" / "loso_metrics.csv"))
     pi = pd.read_csv(S / "indomain_vs_loso.csv").groupby("model")["drop_mean"].mean()
     qi = pd.read_csv(S / "melanoma" / "indomain_vs_loso.csv").groupby("model")["drop_mean"].mean()
-    fig, (a, b) = plt.subplots(1, 2, figsize=(W, 1.9))
-    x = np.arange(len(MODELS))
+    fig, (a, b) = plt.subplots(1, 2, figsize=(W, 2.2), sharey=True)
+    y = np.arange(len(MODELS))[::-1].astype(float)
     pm = p.groupby("model")["auroc_mean"].mean().loc[MODELS]
     qm = q.groupby("model")["auroc_mean"].mean().loc[MODELS]
-    a.bar(x - 0.19, pm, 0.36, color=[COLOR[m] for m in MODELS], label="malignant vs benign")
-    a.bar(x + 0.19, qm, 0.36, color="white", edgecolor=[COLOR[m] for m in MODELS], hatch="////", lw=0.8,
-          label="melanoma vs rest")
-    a.set_ylim(0.55, 0.78), a.set_ylabel("held-out AUROC (mean of 6)")
-    b.bar(x - 0.19, pi.loc[MODELS], 0.36, color=[COLOR[m] for m in MODELS])
-    b.bar(x + 0.19, qi.loc[MODELS], 0.36, color="white", edgecolor=[COLOR[m] for m in MODELS], hatch="////", lw=0.8)
-    b.set_ylabel("external drop (mean of 4)")
+    cols = [COLOR[m] for m in MODELS]
+    a.barh(y + 0.19, pm, 0.36, color=cols)
+    a.barh(y - 0.19, qm, 0.36, color="white", edgecolor=cols, hatch="////", lw=0.8)
+    a.set_xlim(0.55, 0.78), a.set_xlabel("held-out AUROC (mean of 6 cohorts)")
+    b.barh(y + 0.19, pi.loc[MODELS], 0.36, color=cols)
+    b.barh(y - 0.19, qi.loc[MODELS], 0.36, color="white", edgecolor=cols, hatch="////", lw=0.8)
+    b.set_xlabel("external drop (mean of 4 cohorts)")
+    a.set_yticks(y, [NAME[m] for m in MODELS])
     for ax, t in ((a, "a"), (b, "b")):
-        ax.set_xticks(x, [NAME[m] for m in MODELS], rotation=30, ha="right", fontsize=6.3)
-        ax.grid(axis="x", visible=False)
+        ax.grid(axis="y", visible=False)
         ax.text(-0.02, 1.04, f"({t})", transform=ax.transAxes, fontsize=8, fontweight="bold")
     h = [plt.Rectangle((0, 0), 1, 1, color=INK2, label="malignant vs benign (primary)"),
          plt.Rectangle((0, 0), 1, 1, fc="white", ec=INK2, hatch="////", label="melanoma vs rest (secondary)")]
     fig.legend(handles=h, loc="lower center", ncol=2, fontsize=6.3, bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(w_pad=1.0, rect=(0, 0.07, 1, 1))
+    fig.tight_layout(w_pad=1.0, rect=(0, 0.08, 1, 1))
     save(fig, "fig14_melanoma.png")
 
 

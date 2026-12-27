@@ -28,6 +28,10 @@ whether its plan was fixed before its results were seen. Every decision carries 
 | AK label sensitivity | D-028 | **Yes.** Rule and script committed and pushed before any AK result existed | 4e87552 |
 | Leaky vs cleaned splits (E1, H1 part 1) | D-029 | **Yes.** Rule and script committed and pushed before any run | f432752 |
 | Fine-tuning sensitivity | D-030 | **Yes.** Nested plan, code and checks committed and pushed before the nested runs; an earlier one-split version (5b18bc5) was stopped after 2 of 10 units and superseded (its two logged AUROCs are disclosed in D-030) | (amendment commit) |
+| Melanoma-vs-rest secondary task | D-031 | **Yes.** Plan committed 5 days before the results were committed | 3619b25, then results 851ed1a |
+| E7 per-class errors, majority baseline, power | D-032 | **Yes.** Plan committed before the results (same day; descriptive, on existing predictions) | ff46ec8, then results f1a0c80 |
+| E6 explanation stability across seeds | D-033 | **Yes.** Plan committed the day before the results were committed | f1a0c80, then results cc80a47 |
+| Analyses added after pre-submission review (training-curve figures, per-cohort thresholds, CI for the H2 correlation, insertion and deletion reported separately) | none (review response) | **No.** Added after all results were known, in response to a reviewer; descriptive only, no model was retrained | f4583e6 |
 
 ## 1. Title, authors
 Leakage-audited external validation of skin lesion classifiers across six public cohorts.
@@ -106,4 +110,5 @@ Analyses whose plans are fixed here or earlier, before their results:
 Code, configs, released grouped splits and audit lists (`release/`, DDI rows withheld under its data-use
 agreement; `scripts/rebuild_ddi_rows.py` restores them for DDI holders), decision log: GitHub repository (made
 public at submission), https://github.com/Arnav911/skin-lesion-benchmark, and its Zenodo archive,
-doi:10.5281/zenodo.25684049 (cite the version that contains `release/`, v1.0.2 or later). Results tables are regenerated from `results/` by the scripts named in each decision.
+doi:10.5281/zenodo.25684049 (all versions). Snapshot registered here: v1.0.2, commit
+5113bc09afa17e78dbb37f413c2aad4a1135607b, doi:10.5281/zenodo.25684470 (v1.0.0 and v1.0.1 lack `release/`). Results tables are regenerated from `results/` by the scripts named in each decision.

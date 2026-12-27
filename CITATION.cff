@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this code or the released splits, please cite them as below."
+title: "Leakage-audited external validation of skin lesion classifiers across six public cohorts: code, grouped splits and audit lists"
+type: software
+authors:
+  - family-names: Jain
+    given-names: Arnav
+    affiliation: "CHRIST (Deemed to be University), Bengaluru, India"
+  - family-names: Dhar
+    given-names: Amrit Raj
+    affiliation: "CHRIST (Deemed to be University), Bengaluru, India"
+  - family-names: K
+    given-names: Logeswaran
+    affiliation: "CHRIST (Deemed to be University), Bengaluru, India"
+repository-code: "https://github.com/Arnav911/skin-lesion-benchmark"
+license: MIT
+version: "1.0.2"
+doi: "10.5281/zenodo.25684049"
+keywords:
+  - skin lesion classification
+  - external validation
+  - data leakage
+  - leave-one-source-out
+  - calibration
+  - explainable AI
+  - Fitzpatrick skin type

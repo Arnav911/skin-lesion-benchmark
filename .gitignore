@@ -24,3 +24,6 @@ run_cv_all.log
 data/processed_*/
 data/audit_*/
 data/splits_*/
+
+# Office lock files
+~$*

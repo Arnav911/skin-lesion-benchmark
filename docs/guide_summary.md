@@ -48,9 +48,7 @@
 
 | When | What |
 |---|---|
-| Dec 2026 – Jan 2027 | Final tables and figures; literature review and first draft |
-| Jan – Feb 2027 | Literature re-check; full draft for *Academia Biology*; TRIPOD+AI and CLAIM checklists |
-| Feb 2027 | Your review of the draft |
-| Mar 2027 | Public release of code, splits and duplicate lists (no DDI images, per its data-use agreement); OSF registration; Zenodo DOI; submission before 31 March |
+| Dec 2026 | Final tables and figures |
+| Dec 2026 | Literature review and first draft of the paper |
 
 **Nothing needs your decision right now.** All experiments are finished; next we write the paper.

@@ -1,0 +1,104 @@
+{
+  "images": 61848,
+  "near_max_distance": 6,
+  "pairs": [
+    {
+      "scope": "cross",
+      "exact_file": false,
+      "n": 22949
+    },
+    {
+      "scope": "within",
+      "exact_file": false,
+      "n": 96040
+    },
+    {
+      "scope": "within",
+      "exact_file": true,
+      "n": 443
+    }
+  ],
+  "within_pairs_crossing_groups": 94734,
+  "cross_pairs_by_cohort": [
+    {
+      "cohort_a": "bcn20000",
+      "cohort_b": "ddi",
+      "n": 2
+    },
+    {
+      "cohort_a": "bcn20000",
+      "cohort_b": "fitzpatrick17k",
+      "n": 4
+    },
+    {
+      "cohort_a": "bcn20000",
+      "cohort_b": "isic2020",
+      "n": 4693
+    },
+    {
+      "cohort_a": "bcn20000",
+      "cohort_b": "pad_ufes_20",
+      "n": 39
+    },
+    {
+      "cohort_a": "ham10000",
+      "cohort_b": "bcn20000",
+      "n": 748
+    },
+    {
+      "cohort_a": "ham10000",
+      "cohort_b": "ddi",
+      "n": 7
+    },
+    {
+      "cohort_a": "ham10000",
+      "cohort_b": "fitzpatrick17k",
+      "n": 6
+    },
+    {
+      "cohort_a": "ham10000",
+      "cohort_b": "isic2020",
+      "n": 16403
+    },
+    {
+      "cohort_a": "ham10000",
+      "cohort_b": "pad_ufes_20",
+      "n": 152
+    },
+    {
+      "cohort_a": "isic2020",
+      "cohort_b": "ddi",
+      "n": 98
+    },
+    {
+      "cohort_a": "isic2020",
+      "cohort_b": "fitzpatrick17k",
+      "n": 22
+    },
+    {
+      "cohort_a": "isic2020",
+      "cohort_b": "pad_ufes_20",
+      "n": 774
+    },
+    {
+      "cohort_a": "pad_ufes_20",
+      "cohort_b": "ddi",
+      "n": 1
+    }
+  ],
+  "merge_on": "embedding",
+  "embedding_model": "resnet50",
+  "merge_min_cosine": 0.96,
+  "candidates_at_review_threshold": 24120,
+  "pairs_merged": 141,
+  "cross_cohort_merged": [
+    {
+      "cohort_a": "ham10000",
+      "cohort_b": "isic2020",
+      "n": 61
+    }
+  ],
+  "largest_split_group_images": 115,
+  "groups_before": 16416,
+  "split_groups_after": 16285
+}

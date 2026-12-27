@@ -1,0 +1,201 @@
+set,image_a,image_b,cosine,sex_a,sex_b,age_approx_a,age_approx_b,anatom_site_general_challenge_a,anatom_site_general_challenge_b,target_a,target_b,metadata_agrees,verdict
+top,isic2020:ISIC_7101810,isic2020:ISIC_7168543,0.9822271,male,female,70.0,45.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_7168543,isic2020:ISIC_7629997,0.9822271,female,male,45.0,70.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1327515,isic2020:ISIC_7776634,0.9780491,female,female,40.0,35.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_1195254,isic2020:ISIC_3856659,0.9779567,female,female,45.0,60.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_0853121,isic2020:ISIC_5464900,0.97686464,female,female,45.0,65.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_6000048,isic2020:ISIC_9751601,0.9761997,female,female,30.0,30.0,lower extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_2827719,isic2020:ISIC_5742413,0.97559154,female,female,55.0,35.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_5407528,isic2020:ISIC_9266048,0.97545284,male,female,40.0,35.0,upper extremity,lower extremity,0,0,False,different_lesion
+top,isic2020:ISIC_4765444,isic2020:ISIC_7011745,0.97541213,female,female,25.0,50.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1450548,isic2020:ISIC_6844752,0.9751787,male,female,65.0,65.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_3788873,isic2020:ISIC_4676579,0.97509736,female,female,50.0,45.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_1537958,isic2020:ISIC_7276146,0.97477096,female,female,55.0,45.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_6222611,isic2020:ISIC_7168543,0.97450095,female,female,50.0,45.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_5454983,isic2020:ISIC_9089998,0.97450036,male,female,65.0,50.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3996990,isic2020:ISIC_4091066,0.9743719,female,female,45.0,40.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3788873,isic2020:ISIC_8053561,0.9742663,female,female,50.0,55.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3953857,isic2020:ISIC_8875257,0.97423035,female,female,30.0,50.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0510617,isic2020:ISIC_8380676,0.97420985,female,female,35.0,45.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_7276146,isic2020:ISIC_9628600,0.9741653,female,female,45.0,55.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_8124459,isic2020:ISIC_9489379,0.97404295,female,female,40.0,25.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_4720140,isic2020:ISIC_6133780,0.9740007,female,female,40.0,60.0,torso,,0,0,False,different_lesion
+top,isic2020:ISIC_5106348,isic2020:ISIC_8400507,0.9739502,female,female,30.0,20.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_4796100,isic2020:ISIC_9445053,0.9738123,female,female,55.0,55.0,lower extremity,lower extremity,0,0,True,different_lesion
+top,isic2020:ISIC_7574041,isic2020:ISIC_8698578,0.9736254,female,female,35.0,65.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1332309,isic2020:ISIC_8789373,0.9736201,female,female,40.0,65.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_1332309,isic2020:ISIC_5468989,0.9736201,female,female,40.0,65.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0754233,isic2020:ISIC_8089289,0.9735173,female,female,25.0,60.0,lower extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_9041509,isic2020:ISIC_9090822,0.9733741,female,female,35.0,45.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_3506674,isic2020:ISIC_3626079,0.97331727,female,male,40.0,40.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_5380827,isic2020:ISIC_5464900,0.97330993,female,female,30.0,65.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_2399130,isic2020:ISIC_7276146,0.97322637,male,female,50.0,45.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_5164045,isic2020:ISIC_9795868,0.9732082,female,male,50.0,60.0,lower extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_5516082,isic2020:ISIC_7947847,0.97314876,female,female,30.0,30.0,lower extremity,lower extremity,0,0,True,different_lesion
+top,isic2020:ISIC_2317454,isic2020:ISIC_3892055,0.9729856,male,female,30.0,40.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_3455285,isic2020:ISIC_3953857,0.97274363,female,female,25.0,30.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_6008926,isic2020:ISIC_6197608,0.9727329,female,female,45.0,70.0,lower extremity,lower extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1455822,isic2020:ISIC_7776634,0.97271854,male,female,60.0,35.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0449405,isic2020:ISIC_1450548,0.9726438,female,male,55.0,65.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_5963344,isic2020:ISIC_6023819,0.9725897,female,female,60.0,55.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_7185482,isic2020:ISIC_9805452,0.9725716,female,female,35.0,55.0,lower extremity,lower extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3356776,isic2020:ISIC_3788873,0.9725403,female,female,45.0,50.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_2827719,isic2020:ISIC_8007231,0.9725284,female,female,55.0,50.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_1790549,isic2020:ISIC_4530154,0.97247463,female,female,50.0,35.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_7000530,isic2020:ISIC_8937753,0.9724522,female,female,50.0,60.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3953857,isic2020:ISIC_9969907,0.9724438,female,female,30.0,40.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_6150014,isic2020:ISIC_8680191,0.97233695,female,female,45.0,70.0,lower extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_2014399,isic2020:ISIC_3040383,0.97232866,female,female,60.0,65.0,lower extremity,lower extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1605988,isic2020:ISIC_1641823,0.97229743,female,female,40.0,60.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0272026,isic2020:ISIC_3356776,0.9722064,female,female,25.0,45.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0238215,isic2020:ISIC_0460608,0.9721154,female,female,40.0,60.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_5288404,isic2020:ISIC_5869383,0.9721024,female,male,30.0,45.0,lower extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3356776,isic2020:ISIC_3848094,0.97207683,female,female,45.0,55.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_9795868,isic2020:ISIC_9824211,0.97199583,male,female,60.0,55.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_4038618,isic2020:ISIC_4580926,0.97196454,female,female,40.0,45.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_3219286,isic2020:ISIC_9032302,0.97191817,female,female,50.0,45.0,lower extremity,lower extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1655513,isic2020:ISIC_5290569,0.971869,male,male,45.0,30.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_4975848,isic2020:ISIC_8261905,0.9718637,male,female,75.0,50.0,lower extremity,lower extremity,0,0,False,different_lesion
+top,isic2020:ISIC_4026019,isic2020:ISIC_4792415,0.9718097,female,female,30.0,55.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_1906357,isic2020:ISIC_3871175,0.97179466,male,female,30.0,55.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_2199280,isic2020:ISIC_8541533,0.9717707,male,female,75.0,60.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_0397577,isic2020:ISIC_2974884,0.97174215,female,female,30.0,40.0,lower extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_3868656,isic2020:ISIC_9371536,0.97167027,female,female,30.0,30.0,upper extremity,upper extremity,0,0,True,different_lesion
+top,isic2020:ISIC_3348306,isic2020:ISIC_6851122,0.97163045,male,female,70.0,50.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_3626079,isic2020:ISIC_3868656,0.9715555,male,female,40.0,30.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3417724,isic2020:ISIC_9138481,0.97140044,male,female,55.0,55.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_6271401,isic2020:ISIC_9339756,0.97135097,male,female,50.0,30.0,upper extremity,lower extremity,0,0,False,different_lesion
+top,isic2020:ISIC_8054648,isic2020:ISIC_9894782,0.9713482,female,female,45.0,40.0,lower extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_0460608,isic2020:ISIC_5150491,0.97133476,female,female,60.0,25.0,torso,lower extremity,0,0,False,different_lesion
+top,isic2020:ISIC_0296580,isic2020:ISIC_2707664,0.97131616,female,female,55.0,35.0,lower extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3868656,isic2020:ISIC_4765444,0.9712949,female,female,30.0,25.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_2014399,isic2020:ISIC_9540825,0.97126883,female,female,60.0,70.0,lower extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1604935,isic2020:ISIC_1642090,0.97124,female,male,70.0,50.0,lower extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_0272026,isic2020:ISIC_9193182,0.9712387,female,female,25.0,35.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0449405,isic2020:ISIC_1906357,0.97123504,female,male,55.0,30.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0195699,isic2020:ISIC_4022802,0.9712247,female,female,40.0,35.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0214186,isic2020:ISIC_3564151,0.97119725,male,female,75.0,45.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_4667975,isic2020:ISIC_5775102,0.9711335,female,male,25.0,60.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_5360253,isic2020:ISIC_8594757,0.9711156,female,female,65.0,45.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3356776,isic2020:ISIC_8995223,0.9711114,female,female,45.0,45.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1014210,isic2020:ISIC_8588957,0.9710735,female,female,45.0,25.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0195699,isic2020:ISIC_0281286,0.97105336,female,female,40.0,25.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_2990155,isic2020:ISIC_3788873,0.9710202,female,female,45.0,50.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1830017,isic2020:ISIC_3788873,0.9710202,female,female,45.0,50.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_0296580,isic2020:ISIC_3125318,0.9710152,female,male,55.0,50.0,lower extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_5604397,isic2020:ISIC_8637134,0.97098744,female,female,35.0,30.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_4676579,isic2020:ISIC_8034030,0.97087854,female,female,45.0,65.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0561295,isic2020:ISIC_9795458,0.97087467,female,female,35.0,45.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_1450548,isic2020:ISIC_3073634,0.97082245,male,female,65.0,35.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1455822,isic2020:ISIC_1652238,0.9708197,male,male,60.0,60.0,torso,torso,0,0,True,different_lesion
+top,isic2020:ISIC_6029902,isic2020:ISIC_9830461,0.9708175,female,female,40.0,30.0,lower extremity,lower extremity,0,0,False,different_lesion
+top,isic2020:ISIC_0077735,isic2020:ISIC_5291255,0.97080654,male,female,70.0,45.0,torso,head/neck,0,0,False,different_lesion
+top,isic2020:ISIC_2177865,isic2020:ISIC_3281329,0.9707332,female,female,45.0,65.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_0526904,isic2020:ISIC_2906792,0.97068906,female,female,45.0,35.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0526904,isic2020:ISIC_9707207,0.97068906,female,female,45.0,35.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_1795004,isic2020:ISIC_4676579,0.9706648,female,female,45.0,45.0,torso,torso,0,0,True,different_lesion
+top,isic2020:ISIC_2581307,isic2020:ISIC_3065253,0.97064215,female,female,30.0,50.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_2164836,isic2020:ISIC_9919374,0.97062504,female,male,65.0,65.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_2440165,isic2020:ISIC_8577523,0.9706146,male,male,30.0,35.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_0231167,isic2020:ISIC_0765585,0.9705751,female,female,30.0,35.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_5233994,isic2020:ISIC_6385220,0.9705631,female,male,40.0,65.0,lower extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_5428925,isic2020:ISIC_9871381,0.9705608,female,female,35.0,65.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_3758464,isic2020:ISIC_4787403,0.97049123,female,female,50.0,25.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_3111635,isic2020:ISIC_9884160,0.97047544,female,male,60.0,50.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_6578522,isic2020:ISIC_7178890,0.9704644,female,male,40.0,40.0,lower extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_4281113,isic2020:ISIC_7947847,0.9704572,female,female,20.0,30.0,lower extremity,lower extremity,0,0,False,different_lesion
+top,isic2020:ISIC_8444720,isic2020:ISIC_9969907,0.97044545,female,female,40.0,40.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_1236107,isic2020:ISIC_9795458,0.9704,female,female,25.0,45.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_6222611,isic2020:ISIC_7629997,0.9703897,female,male,50.0,70.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_6222611,isic2020:ISIC_7101810,0.9703897,female,male,50.0,70.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_2243372,isic2020:ISIC_4698457,0.9703261,female,female,45.0,50.0,lower extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_1926656,isic2020:ISIC_7276146,0.9703207,female,female,25.0,45.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3356776,isic2020:ISIC_7411108,0.97018623,female,male,45.0,30.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_4856236,isic2020:ISIC_8555527,0.97018296,female,female,45.0,40.0,lower extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_5164045,isic2020:ISIC_9824211,0.9701731,female,female,50.0,55.0,lower extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_0147869,isic2020:ISIC_5988963,0.9701644,female,female,35.0,55.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_3868656,isic2020:ISIC_7991159,0.97014344,female,female,30.0,40.0,upper extremity,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3871175,isic2020:ISIC_8664819,0.970063,female,male,55.0,70.0,torso,torso,0,0,False,different_lesion
+top,isic2020:ISIC_2798803,isic2020:ISIC_9050685,0.97002715,female,female,25.0,35.0,upper extremity,torso,0,0,False,different_lesion
+top,isic2020:ISIC_3626079,isic2020:ISIC_8124459,0.9700158,male,female,40.0,40.0,torso,upper extremity,0,0,False,different_lesion
+top,isic2020:ISIC_3845958,isic2020:ISIC_4440543,0.970015,female,female,50.0,45.0,torso,upper extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_7198887,isic2020:ISIC_7293349,0.96347916,female,female,30.0,55.0,lower extremity,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_1324816,isic2020:ISIC_8387437,0.96338737,female,male,35.0,40.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_7710577,isic2020:ISIC_9706034,0.9666561,male,female,65.0,45.0,torso,lower extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_1013841,isic2020:ISIC_3222960,0.9609435,female,male,35.0,50.0,lower extremity,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_2824280,isic2020:ISIC_8448271,0.96038437,female,female,55.0,55.0,upper extremity,upper extremity,0,0,True,different_lesion
+s096,isic2020:ISIC_3626079,isic2020:ISIC_4964433,0.96220005,male,female,40.0,50.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_0574489,isic2020:ISIC_2994772,0.9600276,female,female,30.0,30.0,upper extremity,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_4175400,isic2020:ISIC_5360253,0.961626,female,female,55.0,65.0,upper extremity,upper extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_3155003,isic2020:ISIC_9470876,0.96366435,female,female,45.0,50.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_1441211,isic2020:ISIC_9706034,0.96958494,male,female,45.0,45.0,torso,lower extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_5805364,isic2020:ISIC_7505863,0.9648207,female,female,80.0,70.0,upper extremity,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_5454983,isic2020:ISIC_7293349,0.9628461,male,female,65.0,55.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_0526904,isic2020:ISIC_9938316,0.96581775,female,female,45.0,40.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_8255680,isic2020:ISIC_9947624,0.9602646,female,male,55.0,65.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_0526904,isic2020:ISIC_9094956,0.9629799,female,female,45.0,55.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_7159324,isic2020:ISIC_7886280,0.96866596,female,female,50.0,55.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_0881573,isic2020:ISIC_6002694,0.9647019,male,female,45.0,55.0,lower extremity,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_0193456,isic2020:ISIC_9136435,0.96594924,female,male,40.0,50.0,torso,upper extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_0449405,isic2020:ISIC_9086596,0.96268815,female,female,55.0,60.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_4038618,isic2020:ISIC_6578522,0.9602762,female,female,40.0,40.0,upper extremity,lower extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_3552016,isic2020:ISIC_6254283,0.96169215,female,female,35.0,65.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_4765444,isic2020:ISIC_9371536,0.96078354,female,female,25.0,30.0,upper extremity,upper extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_2262805,isic2020:ISIC_8680191,0.96068037,female,female,50.0,70.0,upper extremity,upper extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_3687259,isic2020:ISIC_6658067,0.9603014,female,female,65.0,65.0,lower extremity,lower extremity,0,0,True,different_lesion
+s096,isic2020:ISIC_1911390,isic2020:ISIC_5591622,0.9636438,female,female,55.0,45.0,torso,lower extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_0684951,isic2020:ISIC_8078525,0.96448046,female,female,45.0,60.0,torso,upper extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_3315192,isic2020:ISIC_9757595,0.96229434,male,female,60.0,80.0,upper extremity,upper extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_7861911,isic2020:ISIC_9938316,0.96363676,female,female,30.0,40.0,lower extremity,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_1942980,isic2020:ISIC_8305581,0.9649021,female,female,25.0,60.0,lower extremity,lower extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_3971712,isic2020:ISIC_6127480,0.96284604,female,female,25.0,40.0,upper extremity,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_7506288,isic2020:ISIC_8822782,0.96029645,female,female,60.0,60.0,torso,upper extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_5983666,isic2020:ISIC_9459923,0.9629176,female,female,65.0,70.0,upper extremity,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_1450548,isic2020:ISIC_4209411,0.9694686,male,female,65.0,40.0,torso,upper extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_4460849,isic2020:ISIC_7750508,0.9670311,female,female,50.0,45.0,upper extremity,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_2922099,isic2020:ISIC_8305581,0.96162677,female,female,55.0,60.0,torso,lower extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_1484109,isic2020:ISIC_7866682,0.96478033,male,female,40.0,25.0,upper extremity,lower extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_2986186,isic2020:ISIC_8303710,0.9617817,female,female,65.0,70.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_4153234,isic2020:ISIC_6701139,0.96397996,female,male,25.0,25.0,torso,torso,0,0,False,different_lesion
+s096,isic2020:ISIC_7211424,isic2020:ISIC_8305581,0.96793276,male,female,50.0,60.0,torso,lower extremity,0,0,False,different_lesion
+s096,isic2020:ISIC_4057236,isic2020:ISIC_5799312,0.9654916,female,female,65.0,60.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_1272961,isic2020:ISIC_7839092,0.9503022,female,male,40.0,55.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_1198422,isic2020:ISIC_5464900,0.9508114,female,female,55.0,65.0,torso,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_5778476,isic2020:ISIC_6133201,0.9538492,male,male,55.0,45.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_8869597,isic2020:ISIC_9497587,0.95370275,female,male,25.0,35.0,upper extremity,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_2338485,isic2020:ISIC_5556297,0.9531918,female,male,50.0,60.0,lower extremity,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_0954522,isic2020:ISIC_8808909,0.9512217,male,male,75.0,55.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_3301163,isic2020:ISIC_7870928,0.9504846,female,female,35.0,25.0,torso,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_2371495,isic2020:ISIC_5551736,0.9555237,male,male,45.0,45.0,,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_8885809,isic2020:ISIC_9513953,0.9503167,male,female,55.0,40.0,torso,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_8117120,isic2020:ISIC_9078369,0.9575144,female,female,50.0,45.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_7472875,isic2020:ISIC_9024245,0.9555636,female,female,45.0,35.0,upper extremity,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_0180510,isic2020:ISIC_5360253,0.9552354,female,female,50.0,65.0,torso,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_1384527,isic2020:ISIC_6197608,0.95089877,female,female,35.0,70.0,lower extremity,lower extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_0214186,isic2020:ISIC_7443928,0.9549828,male,female,75.0,50.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_4973549,isic2020:ISIC_7903715,0.95014983,female,male,55.0,60.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_4372519,isic2020:ISIC_9553194,0.9507518,male,female,50.0,70.0,lower extremity,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_2489834,isic2020:ISIC_8529767,0.9541638,female,female,60.0,65.0,lower extremity,lower extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_7535412,isic2020:ISIC_8189028,0.9531026,female,female,45.0,50.0,torso,lower extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_0296580,isic2020:ISIC_2307965,0.95263195,female,female,55.0,60.0,lower extremity,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_3777798,isic2020:ISIC_6236396,0.9593717,female,male,60.0,45.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_0667763,isic2020:ISIC_5970180,0.9522657,female,female,35.0,65.0,,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_3603710,isic2020:ISIC_7845733,0.95121884,female,female,35.0,40.0,lower extremity,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_5446470,isic2020:ISIC_8789373,0.9517349,female,female,60.0,65.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_3493050,isic2020:ISIC_6759319,0.9517313,female,female,70.0,50.0,torso,lower extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_4875023,isic2020:ISIC_9696846,0.95150346,male,female,45.0,25.0,,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_7718611,isic2020:ISIC_9489379,0.9537536,female,female,45.0,25.0,lower extremity,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_1884038,isic2020:ISIC_4711251,0.9565572,female,female,65.0,55.0,upper extremity,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_1485132,isic2020:ISIC_2809019,0.95925254,female,female,45.0,60.0,upper extremity,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_0754555,isic2020:ISIC_3238687,0.95041806,female,female,30.0,50.0,torso,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_1208737,isic2020:ISIC_5778476,0.95438945,female,male,25.0,55.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_0892089,isic2020:ISIC_6814482,0.9522512,female,female,35.0,35.0,upper extremity,lower extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_3003666,isic2020:ISIC_3850258,0.9533973,male,male,45.0,60.0,lower extremity,lower extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_4888971,isic2020:ISIC_6236396,0.9594033,female,male,45.0,45.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_4682438,isic2020:ISIC_9028838,0.953333,female,male,65.0,60.0,lower extremity,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_1198422,isic2020:ISIC_1537958,0.95417994,female,female,55.0,55.0,torso,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_4190964,isic2020:ISIC_5580730,0.9530676,female,female,30.0,50.0,torso,torso,0,0,False,different_lesion
+s095,isic2020:ISIC_0985874,isic2020:ISIC_6645328,0.9554403,female,female,65.0,60.0,torso,upper extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_0482297,isic2020:ISIC_5433553,0.95015925,male,female,40.0,50.0,torso,lower extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_9259820,isic2020:ISIC_9435180,0.9535131,female,female,35.0,45.0,lower extremity,lower extremity,0,0,False,different_lesion
+s095,isic2020:ISIC_1316518,isic2020:ISIC_6670764,0.955789,female,female,40.0,35.0,torso,torso,0,0,False,different_lesion

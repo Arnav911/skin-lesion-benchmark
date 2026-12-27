@@ -30,8 +30,7 @@ whether its plan was fixed before its results were seen. Every decision carries 
 | Fine-tuning sensitivity | D-030 | **Yes.** Nested plan, code and checks committed and pushed before the nested runs; an earlier one-split version (5b18bc5) was stopped after 2 of 10 units and superseded (its two logged AUROCs are disclosed in D-030) | (amendment commit) |
 
 ## 1. Title, authors
-Reproducible Benchmarking of Skin Lesion Classifiers: leakage audit, learning dynamics, external validation,
-explanation faithfulness and equity under a single optimism-free protocol.
+Leakage-audited external validation of skin lesion classifiers across six public cohorts.
 Arnav Jain, Amrit Raj Dhar; supervisor Dr. Logeswaran K. CHRIST University.
 
 ## 2. Description
@@ -104,5 +103,7 @@ Analyses whose plans are fixed here or earlier, before their results:
 - Any further confirmatory analysis will be added to `docs/decisions.md` and committed before it is run.
 
 ## 9. Materials
-Code, configs, released grouped splits (after publication), decision log: GitHub repository (made public at
-submission). Results tables are regenerated from `results/` by the scripts named in each decision.
+Code, configs, released grouped splits and audit lists (`release/`, DDI rows withheld under its data-use
+agreement; `scripts/rebuild_ddi_rows.py` restores them for DDI holders), decision log: GitHub repository (made
+public at submission), https://github.com/Arnav911/skin-lesion-benchmark, and its Zenodo archive,
+doi:10.5281/zenodo.25684049 (cite the version that contains `release/`, v1.0.2 or later). Results tables are regenerated from `results/` by the scripts named in each decision.

@@ -3,7 +3,7 @@
     python scripts/paper_figures.py      # -> results/paper/figures/fig01_design.png ... fig14_*.png
 
 Reads only results/summary/*.csv (plus the seed-0 LOSO predictions for the reliability diagram, and the
-manifest/split files for the cohort figure). Sized for the Springer LNCS text width (12.2 cm), 300 dpi.
+manifest/split files for the cohort figure). Sized for the Springer LNCS text width (12.2 cm), 600 dpi.
 """
 from __future__ import annotations
 
@@ -41,7 +41,7 @@ plt.rcParams.update({
     "axes.labelsize": 8, "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 7,
     "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2, "ytick.color": INK2,
     "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.color": GRID,
-    "grid.linewidth": 0.6, "axes.axisbelow": True, "legend.frameon": False, "savefig.dpi": 300,
+    "grid.linewidth": 0.6, "axes.axisbelow": True, "legend.frameon": False, "savefig.dpi": 600,
     "savefig.bbox": "tight", "savefig.pad_inches": 0.03, "lines.linewidth": 1.4,
 })
 
@@ -493,10 +493,80 @@ def fig_melanoma() -> None:
     save(fig, "fig14_melanoma.png")
 
 
+# ---------------------------------------------------------------- 15 loss curves (review, major comment 1)
+def fig_loss_curves() -> None:
+    ft = pd.read_csv(S / "loss_curves_finetune.csv")
+    pr = pd.read_csv(S / "loss_curves_probe.csv")
+    fig, axs = plt.subplots(1, 3, figsize=(W, 2.15), gridspec_kw={"width_ratios": [1, 1, 1.35]})
+    for ax, m, t in ((axs[0], "resnet50", "a"), (axs[1], "vit_base_patch16_224", "b")):
+        d = ft[ft["model"] == m]
+        for _, g in d.groupby(["unit", "inner"]):
+            ax.plot(g["epoch"], g["train_loss"], color=INK2, lw=0.7, alpha=0.45)
+            ax.plot(g["epoch"], g["val_loss"], color=COLOR[m], lw=0.7, alpha=0.6, ls="--")
+        ax.set_xlabel("epoch"), ax.set_xlim(1, 12), ax.set_xticks([1, 4, 8, 12])
+        ax.set_title(f"({t}) {NAME[m]}, fine-tuned", fontsize=7, color=INK, pad=4)
+    axs[0].set_ylabel("BCE loss (inner folds)")
+    c = axs[2]
+    d = pr[(pr["unit"] == "ddi") & (pr["n_folds"] == 3)]
+    for m in MODELS:
+        g = d[d["model"] == m]
+        c.plot(g["epoch"], g["train_loss"], color=COLOR[m], lw=1.0)
+        c.plot(g["epoch"], g["val_loss"], color=COLOR[m], lw=1.0, ls="--")
+    c.set_xlabel("epoch"), c.set_title("(c) linear heads (frozen features)", fontsize=7, color=INK, pad=4)
+    h = [plt.Line2D([], [], color=INK2, lw=1, label="train"),
+         plt.Line2D([], [], color=INK2, lw=1, ls="--", label="validation")]
+    h += [plt.Line2D([], [], color=COLOR[m], lw=1.6, label=NAME[m]) for m in MODELS]
+    fig.legend(handles=h, loc="lower center", ncol=7, fontsize=5.8, bbox_to_anchor=(0.5, -0.02), handlelength=1.6,
+               columnspacing=0.9)
+    fig.tight_layout(w_pad=0.5, rect=(0, 0.08, 1, 1))
+    save(fig, "fig15_loss_curves.png")
+
+
+# ---------------------------------------------------------------- 16 insertion and deletion (review, major comment 6)
+def fig_ins_del() -> None:
+    x = pd.read_csv(S / "xai_ins_del.csv")
+    x = x[x["setting"].isin(["in_domain", "external_matched"])]
+    meths = ["grad_cam", "grad_cam_pp", "integrated_gradients", "attention_rollout", "centre_disc"]
+    mlab = {"grad_cam": "Grad-CAM", "grad_cam_pp": "Grad-CAM++", "integrated_gradients": "Integrated Grad.",
+            "attention_rollout": "Attn. rollout", "centre_disc": "Centred disc"}
+    rows = [(me, m) for me in meths for m in DEEP if not x[(x.method == me) & (x.model == m)].empty]
+    y = np.arange(len(rows))[::-1].astype(float)
+    fig, axs = plt.subplots(1, 2, figsize=(W, 3.3), sharey=True)
+    for ax, (col, lo, hi, lab), t in zip(axs, [("ins_excess", "ins_lo", "ins_hi", "insertion AUC − random map"),
+                                               ("del_excess", "del_lo", "del_hi", "random map − deletion AUC")],
+                                         "ab"):
+        for yy, (me, m) in zip(y, rows):
+            for st, off, fc in (("in_domain", 0.17, "white"), ("external_matched", -0.17, COLOR[m])):
+                r = x[(x.method == me) & (x.model == m) & (x.setting == st)].iloc[0]
+                ax.plot([r[lo], r[hi]], [yy + off] * 2, color=COLOR[m], lw=0.9)
+                ax.plot(r[col], yy + off, "o", ms=3.6, mfc=fc, mec=COLOR[m], mew=0.9)
+        ax.axvline(0, color=INK2, lw=0.7, ls=":")
+        ax.set_xlabel(lab + " (higher = faithful)", fontsize=7)
+        ax.grid(axis="y", visible=False)
+        ax.text(-0.02, 1.02, f"({t})", transform=ax.transAxes, fontsize=8, fontweight="bold")
+    groups = {}
+    for yy, (me, m) in zip(y, rows):
+        groups.setdefault(me, []).append(yy)
+    axs[0].set_yticks([np.mean(v) for v in groups.values()], [mlab[me] for me in groups], fontsize=6.5)
+    for ax in axs:
+        ax.tick_params(axis="y", length=0)
+    for v in list(groups.values())[1:]:  # separators between method groups
+        for ax in axs:
+            ax.axhline(max(v) + 0.5, color=GRID, lw=0.8)
+    h = [plt.Line2D([], [], marker="o", ls="", mfc=COLOR[m], mec=COLOR[m], ms=4, label=NAME[m]) for m in DEEP]
+    h += [plt.Line2D([], [], marker="o", ls="", mfc="white", mec=INK2, ms=4, label="in-domain"),
+          plt.Line2D([], [], marker="o", ls="", mfc=INK2, mec=INK2, ms=4, label="held out")]
+    fig.legend(handles=h, loc="lower center", ncol=6, fontsize=6, bbox_to_anchor=(0.5, -0.01), handletextpad=0.2,
+               columnspacing=0.9)
+    fig.tight_layout(w_pad=0.8, rect=(0, 0.05, 1, 1))
+    save(fig, "fig16_ins_del.png")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     for f in (fig_design, fig_cohorts, fig_leakage, fig_dumbbell, fig_heatmap, fig_forest, fig_dynamics,
-              fig_calibration, fig_operating, fig_decision, fig_equity, fig_xai, fig_finetune, fig_melanoma):
+              fig_calibration, fig_operating, fig_decision, fig_equity, fig_xai, fig_finetune, fig_melanoma,
+              fig_loss_curves, fig_ins_del):
         f()
 
 
